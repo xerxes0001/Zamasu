@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""Generate every visual asset used in README.md and docs/GALLERY.md.
+"""Generate the ZAMASU visual identity and every gallery image used in README.md/docs.
 
 All 3-D images are software-rendered from the repository's real CadQuery
 geometry (printed parts) and reference envelopes (purchased parts).  The 2-D
-sheets are drawn with Pillow from values in ``cad/params.py`` and
-``verification.json``.  No stock photos or external rendering services are used.
+sheets and ZAMASU brand assets are drawn with Pillow from values in
+``cad/params.py`` and ``verification.json``.  No stock photos or external
+rendering services are used.
 
 Usage (from repo root):
     python3 tools/render_gallery.py                 # render everything
-    python3 tools/render_gallery.py --only hero exploded
+    python3 tools/render_gallery.py --only brand hero power
     python3 tools/render_gallery.py --list
 """
 from __future__ import annotations
@@ -32,7 +33,8 @@ import parts_base as B
 import parts_motion as M
 import parts_ref as R
 import render_lib as RL
-from render_lib import Mesh, arrow, circle_badge, draw_multiline, draw_text, font, rgb
+from render_lib import (Mesh, arrow, circle_badge, draw_multiline, draw_text,
+                        draw_tracked_text, font, rgb, tracked_text_width)
 
 OUT = ROOT / "docs" / "images"
 PARTS_OUT = OUT / "parts"
@@ -40,16 +42,33 @@ PARTS_OUT = OUT / "parts"
 # ---------------------------------------------------------------------------
 # Palette and project data
 # ---------------------------------------------------------------------------
+# ZAMASU visual identity: obsidian base, jade/teal structure, violet/amber/rose accents.
+BRAND = {
+    "void": "#040807",
+    "obsidian": "#08110e",
+    "panel": "#0c1915",
+    "jade": "#34d399",
+    "jade_dark": "#047857",
+    "mint": "#a7f3d0",
+    "teal": "#2dd4bf",
+    "violet": "#8b5cf6",
+    "violet_dark": "#6d28d9",
+    "amber": "#fbbf24",
+    "rose": "#fb7185",
+    "cloud": "#f8fafc",
+    "slate": "#94a3b8",
+}
+
 PALETTE = {
-    "base_bottom_plate": "#1d4ed8",
-    "base_shell": "#0ea5e9",
-    "top_deck": "#7dd3fc",
-    "pan_servo_bracket": "#38bdf8",
-    "turntable": "#10b981",
-    "yoke": "#a855f7",
+    "base_bottom_plate": "#0d9488",
+    "base_shell": "#14b8a6",
+    "top_deck": "#5eead4",
+    "pan_servo_bracket": "#22d3ee",
+    "turntable": "#34d399",
+    "yoke": "#8b5cf6",
     "pivot_spacer": "#fde047",
-    "cradle_frame": "#f97316",
-    "camera_platform": "#f43f5e",
+    "cradle_frame": "#fb923c",
+    "camera_platform": "#fb7185",
     "foot": "#64748b",
 }
 
@@ -93,17 +112,99 @@ EXTERNAL_REFS = ["blaster", "webcam", "pan_servo", "pan_horn", "tilt_servo",
 
 VERIFY = json.loads((ROOT / "verification.json").read_text())
 
-DARK_BG = dict(top="#070d1a", bottom="#13243e", glow="#1d4ed8",
-               glow_center=(0.50, 0.43), glow_radius=0.64, vignette=0.42,
+DARK_BG = dict(top="#040807", bottom="#0b1915", glow="#0f766e",
+               glow_center=(0.50, 0.43), glow_radius=0.66, vignette=0.46,
                dots=True)
 INK = (15, 23, 42)
 MUTED = (71, 85, 105)
 PAPER = (246, 249, 253)
-CYAN = (56, 189, 248)
+CYAN = (94, 234, 212)
 AMBER = (251, 191, 36)
 WHITE = (248, 250, 252)
 ROSE = (251, 113, 133)
 GREEN = (52, 211, 153)
+JADE = (52, 211, 153)
+VIOLET = (139, 92, 246)
+
+
+# ---------------------------------------------------------------------------
+# ZAMASU brand primitives
+# ---------------------------------------------------------------------------
+_MARK_CACHE: dict[tuple[int, bool], Image.Image] = {}
+
+
+def zamasu_mark_image(size: int, tile: bool = True) -> Image.Image:
+    """Reticle-Z monogram: segmented target ring, cardinal ticks and geometric Z."""
+    key = (int(size), bool(tile))
+    if key in _MARK_CACHE:
+        return _MARK_CACHE[key]
+    ss = 4
+    S = int(size) * ss
+    im = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    if tile:
+        d.rounded_rectangle([2 * ss, 2 * ss, S - 2 * ss, S - 2 * ss],
+                            radius=int(0.22 * S), fill=rgb(BRAND["obsidian"]) + (255,),
+                            outline=rgb("#1d4238") + (255,), width=max(2, int(0.012 * S)))
+        d.rounded_rectangle([int(0.05 * S), int(0.05 * S), int(0.95 * S), int(0.95 * S)],
+                            radius=int(0.18 * S), outline=rgb("#12312a") + (255,),
+                            width=max(1, int(0.005 * S)))
+    cx = cy = S / 2.0
+    r = 0.365 * S
+    ring_w = max(2, int(0.028 * S))
+    box = [cx - r, cy - r, cx + r, cy + r]
+    for a0, a1, col in [(12, 78, BRAND["jade"]), (102, 168, BRAND["mint"]),
+                        (192, 258, BRAND["violet"]), (282, 348, BRAND["jade"])]:
+        d.arc(box, a0, a1, fill=rgb(col) + (255,), width=ring_w)
+    # cardinal reticle ticks
+    tick_col = rgb("#5eead4") + (215,)
+    tick_in, tick_out = 0.405 * S, 0.455 * S
+    tw = max(2, int(0.013 * S))
+    d.line([(cx, cy - tick_in), (cx, cy - tick_out)], fill=tick_col, width=tw)
+    d.line([(cx, cy + tick_in), (cx, cy + tick_out)], fill=tick_col, width=tw)
+    d.line([(cx - tick_in, cy), (cx - tick_out, cy)], fill=tick_col, width=tw)
+    d.line([(cx + tick_in, cy), (cx + tick_out, cy)], fill=tick_col, width=tw)
+    # geometric Z: jade diagonal between white bars
+    x0, x1 = 0.305 * S, 0.695 * S
+    y0, y1 = 0.305 * S, 0.695 * S
+    t = 0.098 * S
+    d.line([(x1 - t * 0.70, y0 + t * 0.54), (x0 + t * 0.70, y1 - t * 0.54)],
+           fill=rgb(BRAND["jade"]) + (255,), width=int(t * 1.03))
+    rad = int(t * 0.26)
+    d.rounded_rectangle([x0, y0, x1, y0 + t], radius=rad,
+                        fill=rgb(BRAND["cloud"]) + (255,))
+    d.rounded_rectangle([x0, y1 - t, x1, y1], radius=rad,
+                        fill=rgb(BRAND["cloud"]) + (255,))
+    out = im.resize((int(size), int(size)), Image.Resampling.LANCZOS)
+    _MARK_CACHE[key] = out
+    return out
+
+
+def draw_zamasu_wordmark(draw: ImageDraw.ImageDraw, xy, size=64, fill=WHITE,
+                         tracking=None, anchor="la") -> float:
+    tracking = size * 0.15 if tracking is None else tracking
+    return draw_tracked_text(draw, xy, "ZAMASU", size=size, fill=fill, bold=True,
+                             tracking=tracking, anchor=anchor)
+
+
+def draw_brand_header(canvas: Image.Image, d: ImageDraw.ImageDraw, x: int, y: int,
+                      section: str, *, size: int = 40, mark_size: int = 60,
+                      light: bool = False) -> tuple[int, int]:
+    """Paste mark + tracked ZAMASU // SECTION title; returns (text_x, bottom_y)."""
+    mark = zamasu_mark_image(mark_size)
+    canvas.paste(mark, (int(x), int(y)), mark)
+    tx = x + mark_size + 16
+    ty = y + (mark_size - size) / 2 - 2
+    brand_fill = BRAND["jade_dark"] if light else BRAND["jade"]
+    w = draw_zamasu_wordmark(d, (tx, ty), size=size, fill=rgb(brand_fill))
+    draw_text(d, (tx + w + 18, ty + 1), f"// {section}", size=size - 3,
+              fill=INK if light else WHITE, bold=True)
+    return tx, y + mark_size
+
+
+def brand_rule(d, p0, p1, light: bool = False, width: int = 2):
+    d.line([p0, p1], fill=(16, 185, 129) if light else (52, 211, 153),
+           width=width)
 
 
 # ---------------------------------------------------------------------------
@@ -261,13 +362,64 @@ def make_hero():
         objs, 1800, 1260, az=37, el=24, box_px=(45, 25, 1755, 1215), ss=2,
         zoom=0.95, bg=DARK_BG, shadow=True, shadow_strength=0.55,
         shadow_blur=19)
-    d = ImageDraw.Draw(img)
-    # subtle corner caption, keeps the render itself clean
-    rounded_chip(d, (34, 1205), "CAD-derived render  ·  10 printed parts  ·  13 printed instances  ·  ghost = purchased reference envelope",
-                 text_size=19, fill=(8, 15, 30), text_fill=(148, 163, 184),
-                 outline=(51, 65, 85), pad_x=14, pad_y=7, bold=False)
-    RL.save_image(img, OUT / "hero_turret.png")
-    return img, view
+    canvas = img.convert("RGBA")
+    d = ImageDraw.Draw(canvas, "RGBA")
+
+    # subtle reticle corner brackets framing the render
+    for cx, cy, sx, sy in [(36, 36, 1, 1), (1764, 36, -1, 1),
+                           (36, 1224, 1, -1), (1764, 1224, -1, -1)]:
+        d.line([(cx, cy), (cx + 34 * sx, cy)], fill=rgb(BRAND["jade"]) + (150,), width=3)
+        d.line([(cx, cy), (cx, cy + 34 * sy)], fill=rgb(BRAND["jade"]) + (150,), width=3)
+
+    # left: ZAMASU vertical brand lockup
+    mark = zamasu_mark_image(118)
+    canvas.paste(mark, (74, 112), mark)
+    draw_zamasu_wordmark(d, (74, 250), size=64, fill=WHITE, tracking=10.5)
+    d.line([(78, 342), (132, 342)], fill=rgb(BRAND["jade"]), width=4)
+    draw_tracked_text(d, (76, 358), "CAMERA-GUIDED", size=17, fill=rgb(BRAND["jade"]),
+                      bold=True, tracking=2.7)
+    draw_tracked_text(d, (76, 388), "12 V AUTO-FIRE", size=18, fill=WHITE,
+                      bold=True, tracking=2.2)
+    draw_tracked_text(d, (76, 416), "FOAM-DART TURRET", size=18, fill=WHITE,
+                      bold=True, tracking=2.2)
+    draw_text(d, (76, 470), "DESIGN PACKAGE  /  01", size=14,
+              fill=rgb(BRAND["mint"]), bold=True, mono=True)
+    draw_text(d, (76, 497), "Editable CAD, ESP32 firmware,", size=15, fill=(148, 163, 184))
+    draw_text(d, (76, 519), "vision host + safety architecture.", size=15, fill=(148, 163, 184))
+    draw_text(d, (76, 559), "CAD-DERIVED VISUAL  ·  NOT A PHOTO", size=12,
+              fill=(100, 116, 139), bold=True, mono=True)
+
+    # right: system snapshot
+    rx = 1726
+    draw_tracked_text(d, (rx, 116), "SYSTEM SNAPSHOT", size=14, fill=rgb(BRAND["jade"]),
+                      bold=True, tracking=2.4, anchor="ra")
+    d.line([(1504, 142), (rx, 142)], fill=rgb("#1f4b40"), width=2)
+    rows = [
+        ("ENVELOPE LIMIT", "250 × 250 × 300 mm"),
+        ("PRINTED PARTS", "10 unique · 13 instances"),
+        ("MOTION ENVELOPE", "Pan ±120° · Tilt ±10°"),
+        ("AUTO-FIRE TRIGGER", "MG90S + 2 mm Bowden*"),
+        ("HARDWARE INTERLOCK", "E-stop contactor + fire-enable"),
+    ]
+    y = 164
+    for label, value in rows:
+        draw_tracked_text(d, (rx, y), label, size=12, fill=(100, 116, 139),
+                          bold=True, tracking=1.7, anchor="ra")
+        draw_text(d, (rx, y + 19), value, size=17, fill=WHITE, bold=True, anchor="ra")
+        d.line([(1532, y + 51), (rx, y + 51)], fill=(30, 65, 55, 180), width=1)
+        y += 68
+    draw_text(d, (rx, y + 4), "*Bowden / trigger linkage not modeled", size=12,
+              fill=rgb(BRAND["rose"]), anchor="ra")
+    draw_text(d, (rx, y + 23), "Firmware + physical interlocks unverified", size=12,
+              fill=rgb(BRAND["rose"]), anchor="ra")
+
+    box = rounded_chip(
+        d, (34, 1198),
+        "ZAMASU  ·  CAD-derived render  ·  10 printed parts / 13 instances  ·  ghost = purchased reference envelope",
+        text_size=17, fill=(6, 13, 11), text_fill=(148, 163, 184),
+        outline=rgb("#1f4b40"), pad_x=14, pad_y=7, bold=False)
+    RL.save_image(canvas.convert("RGB"), OUT / "hero_turret.png")
+    return canvas.convert("RGB"), view
 
 
 # ---------------------------------------------------------------------------
@@ -280,11 +432,12 @@ def make_annotated_overview():
         objs, W, H, az=37, el=24, box_px=(30, 125, 1385, 1235), ss=2,
         zoom=0.94, bg=DARK_BG, shadow=True, shadow_strength=0.55,
         shadow_blur=18)
-    d = ImageDraw.Draw(img, "RGBA")
-    draw_text(d, (54, 42), "ORCAS-inspired auto-fire foam-dart turret", size=44,
-              fill=WHITE, bold=True)
-    draw_text(d, (56, 94), "Assembly overview  ·  actual CAD geometry + ghosted purchased-component envelopes",
-              size=22, fill=(148, 163, 184))
+    canvas = img.convert("RGBA")
+    d = ImageDraw.Draw(canvas, "RGBA")
+    tx, _ = draw_brand_header(canvas, d, 54, 30, "ASSEMBLY OVERVIEW", size=40, mark_size=62)
+    draw_text(d, (tx, 102),
+              "Camera-guided 12 V auto-fire foam-dart turret  ·  actual CAD geometry + ghosted reference envelopes",
+              size=20, fill=(148, 163, 184))
 
     # anchors: number, world point, title, detail, colour
     callouts = [
@@ -298,14 +451,14 @@ def make_annotated_overview():
         ("8", (0, -5, 282), "1080p USB webcam", "ghost  ·  94 × 24 × 29 mm envelope", "#bfdbfe"),
     ]
     panel_box = (1416, 148, 1884, 1234)
-    d.rounded_rectangle(panel_box, radius=22, fill=(9, 18, 34, 218),
-                        outline=(51, 65, 85), width=2)
-    draw_text(d, (1444, 172), "COMPONENT KEY", size=22, fill=(125, 211, 252), bold=True)
+    d.rounded_rectangle(panel_box, radius=22, fill=(6, 13, 11, 230),
+                        outline=(31, 75, 64), width=2)
+    draw_text(d, (1444, 172), "COMPONENT KEY", size=22, fill=rgb(BRAND["mint"]), bold=True)
     y = 218
     for num, p, title, detail, col in callouts:
         sx, sy = view.project([p])[0]
         # badge + halo at the actual 3D feature
-        d.ellipse([sx - 23, sy - 23, sx + 23, sy + 23], fill=(9, 18, 34, 215),
+        d.ellipse([sx - 23, sy - 23, sx + 23, sy + 23], fill=(6, 13, 11, 228),
                   outline=rgb(col), width=3)
         d.text((sx, sy - 1), num, font=font(22, bold=True), fill=WHITE, anchor="mm")
         # matching legend row
@@ -322,8 +475,8 @@ def make_annotated_overview():
               fill=(100, 116, 139))
     draw_text(d, (1444, y + 106), "see power_interlock.png and BOM.md.", size=18,
               fill=(100, 116, 139))
-    RL.save_image(img, OUT / "annotated_overview.png")
-    return img
+    RL.save_image(canvas.convert("RGB"), OUT / "annotated_overview.png")
+    return canvas.convert("RGB")
 
 
 # ---------------------------------------------------------------------------
@@ -345,7 +498,7 @@ EXPLODE_OFFSETS = {
 
 def make_exploded():
     W, H = 1840, 1460
-    bg = dict(top="#f7fafe", bottom="#e5edf7", glow="#ffffff",
+    bg = dict(top="#f7fcfb", bottom="#e2f0eb", glow="#ffffff",
               glow_center=(0.42, 0.40), glow_radius=1.0, vignette=0.04, dots=False)
     objs: list[Mesh] = []
     for sx in (-1, 1):
@@ -361,12 +514,13 @@ def make_exploded():
         objs, W, H, az=35, el=17, box_px=(490, 160, 1350, 1360), ss=2,
         zoom=0.99, bg=bg, shadow=True, shadow_strength=0.26,
         shadow_blur=14)
-    d = ImageDraw.Draw(img, "RGBA")
-    draw_text(d, (64, 42), "Exploded printed assembly", size=48, fill=INK, bold=True)
-    draw_text(d, (66, 102),
-              "10 unique printable STLs  ·  13 printed instances  ·  986 cm³ solid PETG ≈ 1.25 kg  ·  world assembly frame, exaggerated Z gaps",
-              size=23, fill=MUTED)
-    d.line([(64, 138), (W - 64, 138)], fill=(203, 213, 225), width=2)
+    canvas = img.convert("RGBA")
+    d = ImageDraw.Draw(canvas, "RGBA")
+    tx, _ = draw_brand_header(canvas, d, 64, 30, "EXPLODED ASSEMBLY", size=42, mark_size=60, light=True)
+    draw_text(d, (tx, 100),
+              "10 unique printable STLs  ·  13 printed instances  ·  986 cm³ solid PETG ≈ 1.25 kg  ·  exaggerated Z gaps",
+              size=22, fill=MUTED)
+    d.line([(64, 138), (W - 64, 138)], fill=(188, 214, 205), width=2)
 
     rows = [
         ("foot", "Foot  ×4", "22.1 × 22.1 × 10.0 mm  ·  3.8 cm³", "TPU or PETG feet, 10 mm stack", PALETTE["foot"]),
@@ -432,7 +586,7 @@ def make_exploded():
             box = [lx, by, lx + BOX_W, by + BOX_H]
             leader_end = (lx, by + BOX_H / 2)
         d.rounded_rectangle(box, radius=14, fill=(255, 255, 255, 238),
-                            outline=(203, 213, 225), width=2)
+                            outline=(188, 214, 205), width=2)
         d.rounded_rectangle([lx + 12, by + 14, lx + 19, by + BOX_H - 14],
                             radius=4, fill=rgb(col))
         draw_text(d, (lx + 32, by + 11), title, size=23, fill=INK, bold=True)
@@ -445,10 +599,10 @@ def make_exploded():
                   outline=(255, 255, 255), width=3)
         d.text((px, py - 1), str(idx), font=font(18, bold=True), fill=WHITE, anchor="mm")
     draw_text(d, (64, H - 44),
-              "Exploded along Z for legibility only. Ghosted yellow part = MG90S trigger servo reference envelope (not printed).  CAD render — not a photo.",
+              "ZAMASU  ·  exploded along Z for legibility only  ·  ghost yellow = MG90S trigger servo reference envelope (not printed)  ·  CAD render — not a photo.",
               size=18, fill=MUTED)
-    RL.save_image(img, OUT / "turret_exploded.png")
-    return img
+    RL.save_image(canvas.convert("RGB"), OUT / "turret_exploded.png")
+    return canvas.convert("RGB")
 
 
 # ---------------------------------------------------------------------------
@@ -469,7 +623,7 @@ PART_CARD_META = [
 
 
 def make_parts_gallery():
-    light_bg = dict(top="#fbfdff", bottom="#eaf1fa", glow="#ffffff", glow_center=(0.5, 0.38),
+    light_bg = dict(top="#f8fcfa", bottom="#e2f0eb", glow="#ffffff", glow_center=(0.5, 0.38),
                     glow_radius=0.95, vignette=0.05, dots=False)
     raw_cards = []
     for name, title, az, el, dims in PART_CARD_META:
@@ -486,7 +640,7 @@ def make_parts_gallery():
         card = RL.background_gradient(CW, CH, **light_bg).convert("RGBA")
         cd = ImageDraw.Draw(card, "RGBA")
         cd.rounded_rectangle([22, 22, CW - 22, CH - 22], radius=24,
-                             fill=(255, 255, 255, 188), outline=(203, 213, 225), width=2)
+                             fill=(255, 255, 255, 192), outline=(188, 214, 205), width=2)
         cd.rounded_rectangle([46, 48, 58, 340], radius=5, fill=rgb(PALETTE[name]))
         card.alpha_composite(raw.convert("RGBA"), (40, 42))
         cd = ImageDraw.Draw(card, "RGBA")
@@ -496,17 +650,22 @@ def make_parts_gallery():
         vol_cm3 = v["volume_mm3"] / 1000.0
         inst = 4 if name == "foot" else 1
         draw_text(cd, (48, 572), f"{vol_cm3:.2f} cm³  ·  {inst}× instance{'s' if inst > 1 else ''}  ·  watertight STL", size=19, fill=MUTED)
+        bw = tracked_text_width(cd, "ZAMASU", size=16, bold=True, tracking=2.4)
+        draw_tracked_text(cd, (CW - 46, 575), "ZAMASU", size=16, fill=rgb(BRAND["jade_dark"]),
+                          bold=True, tracking=2.4, anchor="ra")
+        bm = zamasu_mark_image(28)
+        card.paste(bm, (int(CW - 46 - bw - 10 - 28), 558), bm)
         RL.save_image(card.convert("RGB"), PARTS_OUT / f"{name}.png")
 
     # contact sheet
     SW, SH = 2260, 1120
     sheet = RL.background_gradient(SW, SH, **light_bg).convert("RGBA")
     d = ImageDraw.Draw(sheet, "RGBA")
-    draw_text(d, (64, 42), "Printable STL parts gallery", size=50, fill=INK, bold=True)
-    draw_text(d, (66, 104),
-              "10 unique parts  ·  13 printed instances  ·  print-oriented STL meshes shown at true proportions  ·  bed envelope 200 × 200 mm class",
-              size=23, fill=MUTED)
-    d.line([(64, 142), (SW - 64, 142)], fill=(203, 213, 225), width=2)
+    tx, _ = draw_brand_header(sheet, d, 64, 30, "PRINTED PARTS ATLAS", size=42, mark_size=60, light=True)
+    draw_text(d, (tx, 100),
+              "10 unique parts  ·  13 printed instances  ·  print-oriented STL meshes at true proportions  ·  220 × 220 mm-class bed",
+              size=22, fill=MUTED)
+    d.line([(64, 142), (SW - 64, 142)], fill=(188, 214, 205), width=2)
     cols, rows = 5, 2
     gap_x, gap_y = 26, 34
     cell_w = (SW - 128 - (cols - 1) * gap_x) // cols
@@ -529,7 +688,7 @@ def make_parts_gallery():
         cd.text((24, img_h + 73), f"{vol:.1f} cm³  ·  {inst}×  ·  {len(mesh.F):,} STL faces", font=font(17), fill=MUTED)
         paste_round(sheet, card, (x, y), radius=16, shadow=True)
     draw_text(d, (64, SH - 38),
-              "Generated from stl/*.stl. Print settings, supports, orientation and coupons are in docs/PRINTING.md.  CAD renders — not physical photos.",
+              "ZAMASU  ·  Generated from stl/*.stl  ·  print settings, supports and coupons in docs/PRINTING.md  ·  CAD renders — not physical photos.",
               size=18, fill=MUTED)
     RL.save_image(sheet.convert("RGB"), OUT / "parts_gallery.png")
     return sheet
@@ -546,9 +705,9 @@ def _proj(view, offset, pts):
 
 def make_dimensions():
     W, H = 2040, 1450
-    panel_fill = "#eef4fb"
+    panel_fill = "#eef8f4"
     canvas = RL.background_gradient(
-        W, H, top="#f9fbfe", bottom="#e8eff8", glow="#ffffff",
+        W, H, top="#f8fcfa", bottom="#e2f0eb", glow="#ffffff",
         glow_center=(0.5, 0.35), glow_radius=0.9, vignette=0.035, dots=False).convert("RGBA")
     d = ImageDraw.Draw(canvas, "RGBA")
     # faint engineering-paper grid
@@ -557,11 +716,13 @@ def make_dimensions():
     for gy in range(0, H, 40):
         d.line([(0, gy), (W, gy)], fill=(148, 163, 184, 18), width=1)
 
-    draw_text(d, (64, 34), "Dimensioned envelope & stack-up", size=46, fill=INK, bold=True)
-    draw_text(d, (66, 94),
+    tx, _ = draw_brand_header(canvas, d, 64, 26, "DIMENSIONED ENVELOPE & STACK-UP", size=40, mark_size=58, light=True)
+    draw_text(d, (tx, 92),
               "Units: mm  ·  static envelope 200.12 W × 222.06 L × 294.53 H  ·  ±10° tilt sweep up to 245.31 L × 295.64 H  ·  hard limit 250 W × 250 L × 300 H",
-              size=21, fill=MUTED)
-    d.line([(64, 142), (W - 64, 142)], fill=(203, 213, 225), width=2)
+              size=20, fill=MUTED)
+    draw_tracked_text(d, (W - 64, 48), "CAMERA-GUIDED  ·  12 V AUTO-FIRE  ·  CAD-DERIVED", size=13,
+                      fill=rgb(BRAND["jade_dark"]), bold=True, tracking=1.8, anchor="ra")
+    d.line([(64, 142), (W - 64, 142)], fill=(188, 214, 205), width=2)
 
     P_W, P_H = 930, 1100
     panels = {
@@ -579,7 +740,7 @@ def make_dimensions():
         px, py = info["px"], info["py"]
         # panel card
         d.rounded_rectangle([px, py, px + P_W, py + P_H], radius=26,
-                            fill=panel_fill, outline=(203, 213, 225), width=2)
+                            fill=panel_fill, outline=(188, 214, 205), width=2)
         tex, view = RL.render_scene(
             objs, P_W, P_H, az=info["az"], el=info["el"],
             box_px=(170, 130, 700, 870), ss=2, bg=flat, shadow=False)
@@ -589,7 +750,7 @@ def make_dimensions():
         d = ImageDraw.Draw(canvas, "RGBA")
         draw_text(d, (px + 26, py + 22), info["title"], size=25, fill=INK, bold=True)
         draw_text(d, (px + 26, py + 55), info["sub"], size=16, fill=MUTED)
-        d.line([(px + 26, py + 86), (px + P_W - 26, py + 86)], fill=(203, 213, 225), width=2)
+        d.line([(px + 26, py + 86), (px + P_W - 26, py + 86)], fill=(188, 214, 205), width=2)
 
     # ---------------- front elevation annotations
     view, px, py = views["front"]
@@ -607,7 +768,7 @@ def make_dimensions():
 
     # static width dimension below
     p0, p1 = fp((-100.06, -140, -24), (100.06, -140, -24))
-    RL.dimension(d, p0, p1, "200.12 static width", color=(37, 99, 235), width=3,
+    RL.dimension(d, p0, p1, "200.12 static width", color=(4, 120, 87), width=3,
                  size=19, offset=22, text_fill=(15, 23, 42), bg=(255, 255, 255))
     # hard width arrow above the dashed box top
     p0, p1 = fp((-125, 0, 300), (125, 0, 300))
@@ -615,7 +776,7 @@ def make_dimensions():
                  size=16, offset=-16, text_fill=(146, 64, 14), bg=(254, 243, 199))
     # height dimension on right
     p0, p1 = fp((148, 0, 0), (148, 0, 294.53))
-    RL.dimension(d, p0, p1, "294.53 H", color=(37, 99, 235), width=3,
+    RL.dimension(d, p0, p1, "294.53 H", color=(4, 120, 87), width=3,
                  size=18, offset=12, text_fill=(15, 23, 42), bg=(255, 255, 255))
     # floor baseline tick
     pz0 = fp(-148, 0, 0)[0]
@@ -644,7 +805,7 @@ def make_dimensions():
 
     # static length below
     p0, p1 = sp((0, 110.0, -24), (0, -112.06, -24))
-    RL.dimension(d, p0, p1, "222.06 static length", color=(37, 99, 235), width=3,
+    RL.dimension(d, p0, p1, "222.06 static length", color=(4, 120, 87), width=3,
                  size=19, offset=20, text_fill=(15, 23, 42), bg=(255, 255, 255))
     # sweep length below (deeper)
     p0, p1 = sp((0, 122.65, -47), (0, -122.65, -47))
@@ -652,7 +813,7 @@ def make_dimensions():
                  size=18, offset=18, text_fill=(131, 24, 67), bg=(253, 242, 248))
     # static height right
     p0, p1 = sp((0, -148, 0), (0, -148, 294.53))
-    RL.dimension(d, p0, p1, "294.53 H", color=(37, 99, 235), width=3,
+    RL.dimension(d, p0, p1, "294.53 H", color=(4, 120, 87), width=3,
                  size=18, offset=12, text_fill=(15, 23, 42), bg=(255, 255, 255))
     # muzzle direction reminder
     xm0, ym0 = px + 620, py + 184
@@ -666,8 +827,8 @@ def make_dimensions():
               size=16, fill=MUTED)
 
     # ---------------- footer / stack strip
-    d.line([(64, 1302), (W - 64, 1302)], fill=(203, 213, 225), width=2)
-    draw_text(d, (64, 1318), "Z STACK-UP (mm)", size=18, fill=(37, 99, 235), bold=True)
+    d.line([(64, 1302), (W - 64, 1302)], fill=(188, 214, 205), width=2)
+    draw_text(d, (64, 1318), "Z STACK-UP (mm)", size=18, fill=(4, 120, 87), bold=True)
     draw_text(d, (64, 1348),
               "0 floor  →  10 feet top  →  28 bottom-plate top  →  52 shell top  →  56 deck top  →  70 turntable top  →  173 tilt axis",
               size=19, fill=(30, 41, 59), bold=True)
@@ -675,7 +836,7 @@ def make_dimensions():
               "→  261.5 camera-platform bottom  →  265.5 platform top  →  270.5 blaster envelope top  →  294.5 webcam top  ·  auto-fire MG90S shelf Z 157–160, shaft tip Z 174",
               size=19, fill=(30, 41, 59), bold=True)
     draw_text(d, (W - 64, 1412),
-              "CAD-derived orthographic renders of actual geometry · ghost = purchased reference envelopes · values checked against verification.json · not a physical measurement",
+              "ZAMASU  ·  CAD-derived orthographic renders of actual geometry · ghost = purchased reference envelopes · checked against verification.json · not a physical measurement",
               size=15, fill=(100, 116, 139), anchor="ra")
     RL.save_image(canvas.convert("RGB"), OUT / "turret_dimensions.png")
     return canvas.convert("RGB")
@@ -738,9 +899,10 @@ def make_motion_envelope():
     img, view = RL.render_scene(
         objs, W, H, az=90, el=0, box_px=(55, 150, 1345, 1005), ss=2,
         zoom=0.97, bg=DARK_BG, shadow=True, shadow_strength=0.45, shadow_blur=16)
-    d = ImageDraw.Draw(img, "RGBA")
-    draw_text(d, (54, 36), "Tilt sweep & motion limits", size=44, fill=WHITE, bold=True)
-    draw_text(d, (56, 88),
+    canvas = img.convert("RGBA")
+    d = ImageDraw.Draw(canvas, "RGBA")
+    tx, _ = draw_brand_header(canvas, d, 54, 28, "TILT SWEEP & MOTION LIMITS", size=40, mark_size=62)
+    draw_text(d, (tx, 98),
               "Actual side-elevation geometry at 0° and ±10° tilt  ·  pan/tilt soft limits enforced by ESP32 firmware and host",
               size=20, fill=(148, 163, 184))
 
@@ -752,14 +914,14 @@ def make_motion_envelope():
     dashed_line(d, pts + [pts[0]], fill=(251, 191, 36), width=3, dash=14, gap=9)
     # static (0°) length dimension below
     RL.dimension(d, P(110.0, -24), P(-112.06, -24), "222.06 mm static length", color=(125, 211, 252),
-                 width=3, size=19, offset=22, text_fill=WHITE, bg=(8, 15, 30))
+                 width=3, size=19, offset=22, text_fill=WHITE, bg=(7, 15, 13))
     # sweep length dimension further below
     RL.dimension(d, P(122.65, -52), P(-122.65, -52), "245.31 mm sweep length", color=(244, 114, 182),
-                 width=3, size=19, offset=20, text_fill=WHITE, bg=(8, 15, 30))
+                 width=3, size=19, offset=20, text_fill=WHITE, bg=(7, 15, 13))
     # height dimension on right (screen x ~ right of hard box)
     p0, p1 = P(-154, 0), P(-154, 294.53)
     RL.dimension(d, p0, p1, "294.53", color=(125, 211, 252), width=3, size=18,
-                 offset=14, text_fill=WHITE, bg=(8, 15, 30))
+                 offset=14, text_fill=WHITE, bg=(7, 15, 13))
     # hard envelope label (inside the dashed box, clear of the subtitle)
     hx, hy = P(125, 300)
     rounded_chip(d, (hx + 12, hy + 12), "hard envelope 250 L × 300 H", text_size=17,
@@ -771,7 +933,7 @@ def make_motion_envelope():
     d.ellipse([ax - 6, ay - 6, ax + 6, ay + 6], outline=(253, 224, 71), width=2)
     axis_label = (ax - 248, ay - 130)
     d.rounded_rectangle([axis_label[0], axis_label[1], axis_label[0] + 218, axis_label[1] + 36],
-                        radius=9, fill=(8, 15, 30, 235), outline=(180, 83, 9), width=2)
+                        radius=9, fill=(7, 15, 13, 235), outline=(180, 83, 9), width=2)
     draw_text(d, (axis_label[0] + 12, axis_label[1] + 7), "tilt axis  Z = 173 mm", size=17,
               fill=(253, 224, 71), bold=True)
     d.line([(axis_label[0] + 218, axis_label[1] + 18), (ax, ay)], fill=(253, 224, 71), width=2)
@@ -785,18 +947,18 @@ def make_motion_envelope():
         draw_text(d, (lx + 28, ly), txt, size=18, fill=(203, 213, 225))
         ly += 30
     draw_text(d, (66, 1218),
-              "Ghost moving group = cradle, camera platform, blaster/webcam envelopes, tilt horn and MG90S trigger servo.  CAD-derived render; not a physical photo.",
+              "ZAMASU  ·  ghost moving group = cradle, camera platform, blaster/webcam envelopes, tilt horn and MG90S trigger servo  ·  CAD-derived render; not a physical photo.",
               size=17, fill=(100, 116, 139))
 
     # right panel
     PX0, PY0, PX1, PY1 = 1375, 130, 1880, 1215
-    d.rounded_rectangle([PX0, PY0, PX1, PY1], radius=24, fill=(8, 17, 32, 235),
-                        outline=(51, 65, 85), width=2)
+    d.rounded_rectangle([PX0, PY0, PX1, PY1], radius=24, fill=(7, 15, 13, 235),
+                        outline=(37, 78, 67), width=2)
     draw_text(d, (PX0 + 28, PY0 + 26), "MOTION ENVELOPE", size=23, fill=(125, 211, 252), bold=True)
 
     # Pan gauge
     gx, gy, gr = PX0 + 128, PY0 + 190, 74
-    d.ellipse([gx - gr, gy - gr, gx + gr, gy + gr], outline=(30, 58, 95), width=2)
+    d.ellipse([gx - gr, gy - gr, gx + gr, gy + gr], outline=(26, 76, 66), width=2)
     for ang in range(-120, 121, 30):
         a = math.radians(ang)
         x0, y0 = gx + (gr - 10) * math.sin(a), gy - (gr - 10) * math.cos(a)
@@ -811,11 +973,11 @@ def make_motion_envelope():
     draw_text(d, (PX0 + 242, PY0 + 212), "Slew ≤ 60°/s (firmware)", size=17, fill=(203, 213, 225))
     draw_text(d, (PX0 + 242, PY0 + 238), "Host command ≤ 45°/s", size=17, fill=(203, 213, 225))
 
-    d.line([(PX0 + 28, PY0 + 304), (PX1 - 28, PY0 + 304)], fill=(30, 41, 59), width=2)
+    d.line([(PX0 + 28, PY0 + 304), (PX1 - 28, PY0 + 304)], fill=(28, 64, 54), width=2)
 
     # Tilt gauge: clean small sector around vertical
     tx, ty = PX0 + 128, PY0 + 470
-    d.ellipse([tx - 82, ty - 82, tx + 82, ty + 82], outline=(30, 58, 95), width=2)
+    d.ellipse([tx - 82, ty - 82, tx + 82, ty + 82], outline=(26, 76, 66), width=2)
     # highlight the ±10° sector
     pts_sector = [(tx, ty)]
     for a in np.linspace(-10, 10, 21):
@@ -836,7 +998,7 @@ def make_motion_envelope():
     draw_text(d, (PX0 + 242, PY0 + 486), "Slew ≤ 20°/s (firmware)", size=17, fill=(203, 213, 225))
     draw_text(d, (PX0 + 242, PY0 + 512), "Host command ≤ 15°/s", size=17, fill=(203, 213, 225))
 
-    d.line([(PX0 + 28, PY0 + 578), (PX1 - 28, PY0 + 578)], fill=(30, 41, 59), width=2)
+    d.line([(PX0 + 28, PY0 + 578), (PX1 - 28, PY0 + 578)], fill=(28, 64, 54), width=2)
 
     # envelope rows
     rows = [
@@ -851,7 +1013,7 @@ def make_motion_envelope():
         draw_text(d, (PX0 + 48, yy), title, size=18, fill=(148, 163, 184), bold=True)
         draw_text(d, (PX0 + 48, yy + 26), val, size=17, fill=WHITE, bold=True)
         yy += 62
-    d.line([(PX0 + 28, yy + 4), (PX1 - 28, yy + 4)], fill=(30, 41, 59), width=2)
+    d.line([(PX0 + 28, yy + 4), (PX1 - 28, yy + 4)], fill=(28, 64, 54), width=2)
     draw_text(d, (PX0 + 28, yy + 20), "CHECKS & CAVEATS", size=18, fill=(125, 211, 252), bold=True)
     draw_text(d, (PX0 + 28, yy + 50), "• 13 instances / 10 printed parts", size=16, fill=(203, 213, 225))
     draw_text(d, (PX0 + 28, yy + 76), "• 0 moving/static mesh overlaps > 2 mm³", size=16, fill=(203, 213, 225))
@@ -860,8 +1022,8 @@ def make_motion_envelope():
     draw_text(d, (PX0 + 28, yy + 160), "  configure servo internal limits too.", size=16, fill=(203, 213, 225))
     draw_text(d, (PX0 + 28, yy + 192), "• Boot state SAFE; MOVE rejected in FAULT.", size=16, fill=(203, 213, 225))
 
-    RL.save_image(img, OUT / "motion_envelope.png")
-    return img
+    RL.save_image(canvas.convert("RGB"), OUT / "motion_envelope.png")
+    return canvas.convert("RGB")
 
 
 # ---------------------------------------------------------------------------
@@ -882,15 +1044,16 @@ def make_autofire_closeup():
     img, view = RL.render_scene(
         objs, W, H, az=62, el=24, box_px=(40, 150, 1440, 1145), ss=2, zoom=1.0,
         bg=DARK_BG, shadow=False, fit_pts=fit_pts)
-    d = ImageDraw.Draw(img, "RGBA")
+    canvas = img.convert("RGBA")
+    d = ImageDraw.Draw(canvas, "RGBA")
 
     # header plate keeps the title readable over any geometry bleeding past the crop
-    d.rounded_rectangle([34, 20, 1518, 134], radius=18, fill=(8, 17, 32, 232),
-                        outline=(51, 65, 85), width=2)
-    draw_text(d, (54, 34), "Auto-fire MG90S trigger bracket — close-up", size=42, fill=WHITE, bold=True)
-    draw_text(d, (56, 86),
+    d.rounded_rectangle([34, 20, 1548, 136], radius=18, fill=(7, 15, 13, 238),
+                        outline=(37, 78, 67), width=2)
+    tx, _ = draw_brand_header(canvas, d, 52, 32, "MG90S TRIGGER BRACKET — CLOSE-UP", size=36, mark_size=60)
+    draw_text(d, (tx, 88),
               "Bracket geometry is integrated into cradle_frame  ·  ghost yellow = MG90S-class servo envelope  ·  CAD-derived render",
-              size=20, fill=(148, 163, 184))
+              size=19, fill=(148, 163, 184))
 
     def P(x, y, z):
         return tuple(float(v) for v in view.project([(x, y, z)])[0])
@@ -916,13 +1079,13 @@ def make_autofire_closeup():
     lab_c = (mid[0] - 135, mid[1] - 4)
     d.line([(lab_c[0] + 56, lab_c[1]), mid], fill=(248, 250, 252), width=2)
     d.rounded_rectangle([lab_c[0] - 56, lab_c[1] - 19, lab_c[0] + 56, lab_c[1] + 19],
-                        radius=9, fill=(8, 17, 32, 242), outline=(248, 250, 252), width=2)
+                        radius=9, fill=(7, 15, 13, 242), outline=(248, 250, 252), width=2)
     draw_text(d, (lab_c[0], lab_c[1] - 1), "8.1 mm", size=21, fill=WHITE, bold=True, anchor="mm")
 
     # numbered markers
     for num, (bx, by) in badge_px.items():
         col = (248, 250, 252) if num == 6 else (253, 224, 71)
-        d.ellipse([bx - 20, by - 20, bx + 20, by + 20], fill=(8, 17, 32, 242),
+        d.ellipse([bx - 20, by - 20, bx + 20, by + 20], fill=(7, 15, 13, 242),
                   outline=rgb(col), width=3)
         d.text((bx, by - 1), str(num), font=font(23, bold=True), fill=rgb(col), anchor="mm")
 
@@ -933,7 +1096,7 @@ def make_autofire_closeup():
         tw = int(d.textlength(text, font=f))
         w = tw + 24
         d.rounded_rectangle([x, y, x + w, y + 38], radius=10,
-                            fill=(8, 17, 32, 236), outline=rgb(color), width=2)
+                            fill=(7, 15, 13, 236), outline=rgb(color), width=2)
         draw_text(d, (x + 12, y + 7), text, size=18, fill=rgb(text_fill or color), bold=True)
         if anchor is not None:
             ax, ay = anchor
@@ -946,7 +1109,7 @@ def make_autofire_closeup():
                 edge = (x + w / 2, y + 38 if ay > y else y)
             d.line([edge, (ax, ay)], fill=rgb(color), width=2)
             d.ellipse([ax - 5, ay - 5, ax + 5, ay + 5], fill=rgb(color),
-                      outline=(8, 17, 32), width=2)
+                      outline=(7, 15, 13), width=2)
 
     tag_box((110, 318), "blaster envelope (ghost)", (147, 197, 253),
             anchor=P(20.0, -45.0, 178.0), text_fill=(191, 219, 254))
@@ -957,8 +1120,8 @@ def make_autofire_closeup():
 
     # right specification panel
     PX0, PY0, PX1, PY1 = 1478, 150, 1924, 1244
-    d.rounded_rectangle([PX0, PY0, PX1, PY1], radius=24, fill=(8, 17, 32, 240),
-                        outline=(51, 65, 85), width=2)
+    d.rounded_rectangle([PX0, PY0, PX1, PY1], radius=24, fill=(7, 15, 13, 240),
+                        outline=(37, 78, 67), width=2)
     draw_text(d, (PX0 + 24, PY0 + 22), "BRACKET SPEC", size=23, fill=(253, 224, 71), bold=True)
     draw_text(d, (PX0 + 24, PY0 + 56), "cad/params.py  ·  cradle_frame", size=16, fill=(148, 163, 184))
     spec_rows = [
@@ -984,13 +1147,13 @@ def make_autofire_closeup():
     yy = PY0 + 94
     for num, title, l1, l2 in spec_rows:
         d.ellipse([PX0 + 24, yy, PX0 + 52, yy + 28], outline=(253, 224, 71), width=2,
-                  fill=(30, 41, 59))
+                  fill=(28, 64, 54))
         d.text((PX0 + 38, yy + 13), num, font=font(17, bold=True), fill=(253, 224, 71), anchor="mm")
         draw_text(d, (PX0 + 64, yy - 1), title, size=16, fill=(253, 224, 71), bold=True)
         draw_text(d, (PX0 + 24, yy + 30), l1, size=16, fill=WHITE, bold=True)
         draw_text(d, (PX0 + 24, yy + 53), l2, size=15, fill=(148, 163, 184))
         yy += 108
-        d.line([(PX0 + 24, yy - 12), (PX1 - 24, yy - 12)], fill=(30, 41, 59), width=1)
+        d.line([(PX0 + 24, yy - 12), (PX1 - 24, yy - 12)], fill=(28, 64, 54), width=1)
     yy += 4
     draw_text(d, (PX0 + 24, yy), "NOT PHYSICALLY VERIFIED", size=17, fill=(251, 113, 133), bold=True)
     for i, line in enumerate([
@@ -1008,12 +1171,12 @@ def make_autofire_closeup():
 
     # bottom disclosure plate
     d.rounded_rectangle([34, H - 64, 1455, H - 18], radius=12,
-                        fill=(8, 17, 32, 232), outline=(51, 65, 85), width=1)
+                        fill=(7, 15, 13, 232), outline=(37, 78, 67), width=1)
     draw_text(d, (52, H - 49),
-              "Ghost = reference envelopes only (not manufacturing CAD).  Bowden cable, clevis, trigger linkage, return spring and physical fit are unverified.",
+              "ZAMASU  ·  ghost = reference envelopes only (not manufacturing CAD)  ·  Bowden cable, clevis, trigger linkage, return spring and physical fit are unverified.",
               size=17, fill=(148, 163, 184))
-    RL.save_image(img, OUT / "autofire_closeup.png")
-    return img
+    RL.save_image(canvas.convert("RGB"), OUT / "autofire_closeup.png")
+    return canvas.convert("RGB")
 
 
 # ---------------------------------------------------------------------------
@@ -1029,8 +1192,8 @@ def _wrap_para(d, x, y, maxw, text, size=15, fill=(203, 213, 225), bold=False,
     return y + len(lines) * lh, len(lines)
 
 
-def _arch_card(d, box, num, title, subtitle, color, fill=(8, 18, 34, 238),
-               outline=None, num_color=(8, 17, 32)):
+def _arch_card(d, box, num, title, subtitle, color, fill=(7, 15, 13, 238),
+               outline=None, num_color=(7, 15, 13)):
     x0, y0, x1, y1 = box
     oc = outline or color
     d.rounded_rectangle(box, radius=22, fill=fill, outline=oc, width=2)
@@ -1038,7 +1201,7 @@ def _arch_card(d, box, num, title, subtitle, color, fill=(8, 18, 34, 238),
     d.text((x0 + 44, y0 + 41), str(num), font=font(24, bold=True), fill=num_color, anchor="mm")
     draw_text(d, (x0 + 80, y0 + 16), title, size=23, fill=WHITE, bold=True)
     draw_text(d, (x0 + 80, y0 + 50), subtitle, size=14, fill=(148, 163, 184))
-    d.line([(x0 + 20, y0 + 82), (x1 - 20, y0 + 82)], fill=(30, 41, 59), width=2)
+    d.line([(x0 + 20, y0 + 82), (x1 - 20, y0 + 82)], fill=(28, 64, 54), width=2)
     return y0 + 92
 
 
@@ -1051,7 +1214,7 @@ def _arch_rows(d, x, y, w, rows, default_color, body_size=14, gap=8):
         lines = RL.wrap_text(d, body, tf, w - 38)
         h = 32 + len(lines) * lh + 7
         d.rounded_rectangle([x, y, x + w, y + h], radius=12,
-                            fill=(11, 25, 45, 215), outline=(30, 41, 59), width=1)
+                            fill=(10, 24, 20, 215), outline=(28, 64, 54), width=1)
         d.rounded_rectangle([x + 1, y + 8, x + 5, y + h - 8], radius=2, fill=col)
         draw_text(d, (x + 18, y + 8), label, size=14, fill=col, bold=True)
         for i, line in enumerate(lines):
@@ -1074,16 +1237,16 @@ def _arch_bullets(d, x, y, w, items, color, size=14, lh=18, bullet="•"):
 def make_system_architecture():
     W, H = 2100, 1400
     canvas = RL.background_gradient(
-        W, H, top="#050d1b", bottom="#0c1e34", glow="#1d4ed8",
-        glow_center=(0.5, 0.28), glow_radius=0.85, vignette=0.36, dots=True).convert("RGBA")
+        W, H, top="#040807", bottom="#0b1915", glow="#0f766e",
+        glow_center=(0.5, 0.28), glow_radius=0.88, vignette=0.40, dots=True).convert("RGBA")
     d = ImageDraw.Draw(canvas, "RGBA")
 
-    draw_text(d, (48, 28), "System architecture & control spine", size=46, fill=WHITE, bold=True)
-    draw_text(d, (50, 88),
+    tx, _ = draw_brand_header(canvas, d, 48, 22, "SYSTEM ARCHITECTURE & CONTROL SPINE", size=38, mark_size=58)
+    draw_text(d, (tx, 86),
               "Laptop does vision, PID and fire policy  ·  ESP32 owns real-time limits, trigger timing and watchdog  ·  hardware E-stop / contactor is the independent primary layer",
-              size=21, fill=(148, 163, 184))
-    draw_text(d, (W - 48, 38), "ORCAS-inspired auto-fire foam-dart turret", size=18,
-              fill=(125, 211, 252), bold=True, anchor="ra")
+              size=20, fill=(148, 163, 184))
+    draw_tracked_text(d, (W - 48, 36), "CAMERA-GUIDED 12 V AUTO-FIRE TURRET", size=14,
+                      fill=rgb(BRAND["jade"]), bold=True, tracking=1.8, anchor="ra")
 
     # status chips
     chips = [
@@ -1160,8 +1323,8 @@ def make_system_architecture():
 
     # pin map block
     py0 = y + 2
-    d.rounded_rectangle([784, py0, 1268, 964], radius=12, fill=(11, 25, 45, 225),
-                        outline=(30, 58, 95), width=2)
+    d.rounded_rectangle([784, py0, 1268, 964], radius=12, fill=(10, 24, 20, 225),
+                        outline=(26, 76, 66), width=2)
     draw_text(d, (802, py0 + 10), "ESP32 PIN MAP", size=14, fill=(125, 211, 252), bold=True)
     pins = [
         ("GPIO13", "→ MG90S PWM · 50 Hz · 500–2500 µs"),
@@ -1193,7 +1356,7 @@ def make_system_architecture():
         ((1384, 296, 1700, 390), "PAN · ID 1", "±120°", "vertical axis · FW slew ≤60°/s · host ≤45°/s", (52, 211, 153)),
         ((1718, 296, 2034, 390), "TILT · ID 2", "±10°", "horizontal axis · FW slew ≤20°/s · host ≤15°/s", (56, 189, 248)),
     ]:
-        d.rounded_rectangle(bx, radius=14, fill=(11, 25, 45, 230), outline=col, width=2)
+        d.rounded_rectangle(bx, radius=14, fill=(10, 24, 20, 230), outline=col, width=2)
         draw_text(d, (bx[0] + 16, bx[1] + 10), name, size=15, fill=col, bold=True)
         draw_text(d, (bx[0] + 16, bx[1] + 30), angle, size=38, fill=WHITE, bold=True)
         draw_text(d, (bx[2] - 14, bx[1] + 28), detail.split(" · ")[0], size=13, fill=(148, 163, 184), anchor="ra")
@@ -1264,7 +1427,7 @@ def make_system_architecture():
     ], (253, 224, 71), size=14, lh=18)
 
     # footer
-    d.line([(48, 1340), (W - 48, 1340)], fill=(51, 65, 85), width=2)
+    d.line([(48, 1340), (W - 48, 1340)], fill=(37, 78, 67), width=2)
     draw_text(d, (48, 1354),
               "Sources: docs/AUTOFIRE.md · docs/SAFETY.md · cad/params.py · software/auto_turret.py · firmware/turret_controller · verification_autofire.md",
               size=15, fill=(148, 163, 184))
@@ -1279,7 +1442,7 @@ def make_system_architecture():
 # 9. Power distribution and interlock diagram
 # ---------------------------------------------------------------------------
 def _pw_box(d, box, title, lines, accent, title_size=16, body_size=13, lh=17,
-            fill=(10, 23, 42, 238), outline=None, title_fill=None):
+            fill=(9, 22, 18, 238), outline=None, title_fill=None):
     x0, y0, x1, y1 = box
     d.rounded_rectangle(box, radius=14, fill=fill, outline=outline or accent, width=2)
     d.rounded_rectangle([x0 + 1, y0 + 12, x0 + 6, y1 - 12], radius=2, fill=accent)
@@ -1311,7 +1474,7 @@ def _pw_battery(d, x, y, color, cells=3):
 
 def _pw_note_card(d, box, title, accent, bullets, tag="UNVERIFIED", body_size=14, lh=18):
     x0, y0, x1, y1 = box
-    d.rounded_rectangle(box, radius=18, fill=(8, 18, 34, 236), outline=(40, 56, 82), width=2)
+    d.rounded_rectangle(box, radius=18, fill=(7, 15, 13, 236), outline=(40, 56, 82), width=2)
     d.rounded_rectangle([x0 + 1, y0 + 18, x0 + 6, y1 - 18], radius=2, fill=accent)
     draw_text(d, (x0 + 22, y0 + 16), title, size=18, fill=accent, bold=True)
     if tag:
@@ -1320,15 +1483,15 @@ def _pw_note_card(d, box, title, accent, bullets, tag="UNVERIFIED", body_size=14
         tb = [x1 - tw - 42, y0 + 16, x1 - 18, y0 + 42]
         d.rounded_rectangle(tb, radius=12, fill=(76, 29, 149, 220), outline=(139, 92, 246), width=1)
         draw_text(d, (tb[0] + 12, tb[1] + 5), tag, size=12, fill=(221, 214, 254), bold=True)
-    d.line([(x0 + 22, y0 + 50), (x1 - 22, y0 + 50)], fill=(30, 41, 59), width=1)
+    d.line([(x0 + 22, y0 + 50), (x1 - 22, y0 + 50)], fill=(28, 64, 54), width=1)
     _arch_bullets(d, x0 + 22, y0 + 62, x1 - x0 - 44, bullets, accent, size=body_size, lh=lh)
 
 
 def make_power_interlock():
     W, H = 2100, 1404
     canvas = RL.background_gradient(
-        W, H, top="#050d1b", bottom="#0c1d32", glow="#1e3a8a",
-        glow_center=(0.45, 0.32), glow_radius=0.9, vignette=0.36, dots=True).convert("RGBA")
+        W, H, top="#040807", bottom="#0b1915", glow="#0f766e",
+        glow_center=(0.45, 0.32), glow_radius=0.9, vignette=0.40, dots=True).convert("RGBA")
     d = ImageDraw.Draw(canvas, "RGBA")
 
     CYAN = (56, 189, 248)
@@ -1342,8 +1505,8 @@ def make_power_interlock():
     WHITE = (248, 250, 252)
     BODY = (203, 213, 225)
 
-    draw_text(d, (46, 28), "Power distribution & safety interlocks", size=46, fill=WHITE, bold=True)
-    draw_text(d, (48, 88),
+    tx, _ = draw_brand_header(canvas, d, 46, 22, "POWER DISTRIBUTION & SAFETY INTERLOCKS", size=38, mark_size=58)
+    draw_text(d, (tx, 86),
               "Two independent battery paths  ·  hardware E-stop / contactor directly removes 12 V servo bus, 5 V MG90S BEC and blaster supply  ·  fire-enable gates blaster power only",
               size=20, fill=MUTED)
     draw_text(d, (W - 46, 38), "designed power topology — not a certified wiring diagram", size=17,
@@ -1366,11 +1529,11 @@ def make_power_interlock():
 
     # ================= LANE A — TURRET 3S LiPo =================
     LANE_A = (42, 200, 2058, 652)
-    d.rounded_rectangle(LANE_A, radius=22, fill=(7, 17, 33, 232), outline=(30, 64, 105), width=2)
+    d.rounded_rectangle(LANE_A, radius=22, fill=(6, 15, 13, 232), outline=(31, 86, 72), width=2)
     f = font(16, bold=True)
     a_title = "A · TURRET 3S LiPo POWER PATH"
     tw = int(d.textlength(a_title, font=f))
-    d.rounded_rectangle([66, 216, 66 + tw + 30, 246], radius=15, fill=(12, 42, 74, 235), outline=CYAN, width=2)
+    d.rounded_rectangle([66, 216, 66 + tw + 30, 246], radius=15, fill=(8, 32, 27, 235), outline=CYAN, width=2)
     draw_text(d, (81, 222), a_title, size=16, fill=(125, 211, 252), bold=True)
     draw_text(d, (2038, 224), "separate from blaster pack unless the blaster manual permits a shared supply",
               size=14, fill=MUTED, anchor="ra")
@@ -1447,7 +1610,7 @@ def make_power_interlock():
 
     # ================= LANE B — BLASTER BATTERY =================
     LANE_B = (42, 672, 2058, 1016)
-    d.rounded_rectangle(LANE_B, radius=22, fill=(9, 16, 32, 234), outline=(92, 51, 28), width=2)
+    d.rounded_rectangle(LANE_B, radius=22, fill=(7, 15, 13, 234), outline=(92, 51, 28), width=2)
     b_title = "B · BLASTER BATTERY POWER PATH"
     tw = int(d.textlength(b_title, font=f))
     d.rounded_rectangle([66, 688, 66 + tw + 30, 718], radius=15, fill=(66, 34, 12, 235), outline=AMBER, width=2)
@@ -1501,7 +1664,7 @@ def make_power_interlock():
         "keep blaster own switch/controls accessible",
     ], AMBER, body_size=13)
 
-    d.rounded_rectangle(RULES, radius=14, fill=(20, 14, 36, 235), outline=PINK, width=2)
+    d.rounded_rectangle(RULES, radius=14, fill=(15, 13, 26, 235), outline=PINK, width=2)
     draw_text(d, (RULES[0] + 16, RULES[1] + 9), "BLASTER GATING RULES", size=15, fill=PINK, bold=True)
     rules = [
         "Gates blaster + only — not servo/BEC/logic",
@@ -1516,7 +1679,7 @@ def make_power_interlock():
 
     # control/notes strip lane B
     d.rounded_rectangle([66, 906, 2038, 1000], radius=12, fill=(11, 25, 45, 220),
-                        outline=(30, 41, 59), width=1)
+                        outline=(28, 64, 54), width=1)
     draw_text(d, (82, 916),
               "GPIO26 (fire-enable): active-high opto input · external 10 kΩ pull-down holds reset/boot OFF · confirm module active level matches FIRE_EN_ACTIVE_HIGH · load contact open in SAFE / FAULT / timeout.",
               size=13, fill=(249, 168, 212))
@@ -1549,7 +1712,7 @@ def make_power_interlock():
         "Prove the physical trigger returns with MG90S 5 V removed mid-pull and no fire occurs on re-power. Close every gate in docs/SAFETY.md §9 and docs/AUTOFIRE.md §9 before any live firing.",
     ], tag="NOT PHYSICALLY TESTED", body_size=14, lh=18)
 
-    d.line([(46, 1358), (W - 46, 1358)], fill=(51, 65, 85), width=2)
+    d.line([(46, 1358), (W - 46, 1358)], fill=(37, 78, 67), width=2)
     draw_text(d, (46, 1370),
               "Sources: docs/SAFETY.md · docs/AUTOFIRE.md §4 · docs/DESIGN.md · cad/params.py — verified design intent, not an as-built wiring record",
               size=14, fill=MUTED)
@@ -1558,6 +1721,180 @@ def make_power_interlock():
               size=14, fill=ROSE, bold=True, anchor="ra")
     RL.save_image(canvas.convert("RGB"), OUT / "power_interlock.png")
     return canvas.convert("RGB")
+
+
+# ---------------------------------------------------------------------------
+# ZAMASU brand assets
+# ---------------------------------------------------------------------------
+def _brand_wrapped_bullets(d, x, y, maxw, items, *, size=16, lh=24, fill=(214, 222, 235),
+                           bullet_fill=None, gap=8):
+    bullet_fill = bullet_fill or rgb(BRAND["jade"])
+    f = font(size)
+    for item in items:
+        lines = RL.wrap_text(d, item, f, maxw - 22)
+        d.ellipse([x, y + 8, x + 7, y + 15], fill=bullet_fill)
+        for i, line in enumerate(lines):
+            d.text((x + 20, y + i * lh), line, font=f, fill=fill)
+        y += len(lines) * lh + gap
+    return y
+
+
+def make_brand_assets():
+    """Generate standalone mark, README banner and brand-system sheet."""
+    # 1) transparent-corner mark tile
+    mark640 = zamasu_mark_image(640, tile=True)
+    mark640.save(OUT / "zamasu_mark.png")
+
+    # 2) README / docs banner (1800 x 560)
+    W, H = 1800, 560
+    canvas = RL.background_gradient(
+        W, H, top="#040807", bottom="#0b1915", glow="#0f766e",
+        glow_center=(0.20, 0.46), glow_radius=0.86, vignette=0.48, dots=True).convert("RGBA")
+
+    # faint technical reticle on the right
+    ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    od = ImageDraw.Draw(ov)
+    cx, cy, r = 1582, 282, 174
+    od.ellipse([cx - r, cy - r, cx + r, cy + r], outline=(52, 211, 153, 62), width=3)
+    od.ellipse([cx - 112, cy - 112, cx + 112, cy + 112], outline=(167, 243, 208, 34), width=2)
+    for a0, a1, col, w in [
+        (282, 348, (52, 211, 153, 190), 6), (12, 78, (167, 243, 208, 125), 5),
+        (102, 168, (52, 211, 153, 190), 6), (192, 258, (139, 92, 246, 205), 6),
+    ]:
+        od.arc([cx - r, cy - r, cx + r, cy + r], a0, a1, fill=col, width=w)
+    for ang in range(0, 360, 45):
+        a = math.radians(ang)
+        r0, r1 = (r + 14, r + 34) if ang % 90 == 0 else (r + 15, r + 25)
+        od.line([(cx + r0 * math.cos(a), cy + r0 * math.sin(a)),
+                 (cx + r1 * math.cos(a), cy + r1 * math.sin(a))],
+                fill=(94, 234, 212, 190), width=3)
+    od.ellipse([cx - 6, cy - 6, cx + 6, cy + 6], fill=(139, 92, 246, 230))
+    # diagonal registration ticks at lower-right
+    od.line([(1512, 508), (1732, 508)], fill=(37, 78, 67, 210), width=2)
+    od.line([(1732, 508), (1732, 470)], fill=(37, 78, 67, 210), width=2)
+    canvas.alpha_composite(ov)
+    d = ImageDraw.Draw(canvas, "RGBA")
+
+    mark = zamasu_mark_image(252)
+    canvas.paste(mark, (92, 156), mark)
+    draw_tracked_text(d, (96, 100), "OPEN HARDWARE DESIGN PACKAGE", size=14,
+                      fill=rgb(BRAND["jade"]), bold=True, tracking=2.8)
+    draw_zamasu_wordmark(d, (446, 148), size=136, fill=WHITE, tracking=18.5)
+    draw_tracked_text(d, (452, 326), "CAMERA-GUIDED  ·  12 V AUTO-FIRE  ·  FOAM-DART TURRET",
+                      size=23, fill=rgb(BRAND["jade"]), bold=True, tracking=3.1)
+    draw_text(d, (452, 384), "OPEN DESIGN PACKAGE  /  CAD · ESP32 FIRMWARE · VISION HOST · SAFETY ARCHITECTURE",
+              size=16, fill=(148, 163, 184), mono=True)
+    draw_tracked_text(d, (W - 88, 72), "IDENTITY / 01", size=14,
+                      fill=rgb(BRAND["jade"]), bold=True, tracking=2.4, anchor="ra")
+    draw_text(d, (W - 88, 98), "CAD-DERIVED VISUALS ONLY · NO STOCK PHOTOS", size=12,
+              fill=(100, 116, 139), bold=True, mono=True, anchor="ra")
+    d.line([(92, 486), (W - 88, 486)], fill=(31, 75, 64, 230), width=2)
+    draw_text(d, (92, 504), "ZAMASU  ·  camera-guided 12 V auto-fire foam-dart turret",
+              size=15, fill=(148, 163, 184))
+    draw_tracked_text(d, (W - 88, 506), "RETICLE-Z  /  OBSIDIAN + JADE", size=13,
+                      fill=rgb(BRAND["mint"]), bold=True, tracking=1.8, anchor="ra")
+    RL.save_image(canvas.convert("RGB"), OUT / "zamasu_banner.png")
+
+    # 3) brand-system sheet (2000 x 1260)
+    SW, SH = 2000, 1260
+    sheet = RL.background_gradient(
+        SW, SH, top="#040807", bottom="#0c1b17", glow="#0f766e",
+        glow_center=(0.18, 0.36), glow_radius=0.90, vignette=0.42, dots=True).convert("RGBA")
+    sd = ImageDraw.Draw(sheet, "RGBA")
+    draw_brand_header(sheet, sd, 64, 40, "BRAND SYSTEM", size=44, mark_size=64)
+    draw_tracked_text(sd, (SW - 64, 58), "IDENTITY SHEET / 01", size=15,
+                      fill=rgb(BRAND["jade"]), bold=True, tracking=2.4, anchor="ra")
+    sd.line([(64, 132), (SW - 64, 132)], fill=(31, 75, 64), width=2)
+
+    # left showcase card
+    sd.rounded_rectangle([64, 158, 900, 1190], radius=28, fill=(7, 15, 13, 244),
+                         outline=(31, 86, 72), width=2)
+    draw_tracked_text(sd, (100, 186), "PRIMARY LOCKUP", size=14,
+                      fill=rgb(BRAND["jade"]), bold=True, tracking=2.4)
+    show_mark = zamasu_mark_image(296)
+    sheet.paste(show_mark, (334, 224), show_mark)
+    draw_zamasu_wordmark(sd, (482, 558), size=108, fill=WHITE, tracking=14.5, anchor="ma")
+    sd.line([(276, 704), (688, 704)], fill=(52, 211, 153), width=3)
+    draw_tracked_text(sd, (482, 720), "CAMERA-GUIDED  ·  12 V AUTO-FIRE", size=20,
+                      fill=rgb(BRAND["jade"]), bold=True, tracking=2.9, anchor="ma")
+    draw_tracked_text(sd, (482, 754), "FOAM-DART TURRET", size=20,
+                      fill=WHITE, bold=True, tracking=2.9, anchor="ma")
+    draw_text(sd, (482, 796), "CAD-DERIVED VISUALS ONLY · NOT A PHYSICAL PHOTO", size=13,
+              fill=(100, 116, 139), bold=True, mono=True, anchor="ma")
+    sd.line([(100, 832), (864, 832)], fill=(31, 75, 64), width=2)
+    draw_tracked_text(sd, (100, 852), "IDENTITY NOTES", size=14,
+                      fill=rgb(BRAND["jade"]), bold=True, tracking=2.4)
+    _brand_wrapped_bullets(sd, 100, 886, 764, [
+        "Reticle-Z monogram: segmented targeting ring + cardinal ticks around a geometric Z with a jade diagonal between cloud-white bars.",
+        "Obsidian and jade carry the identity; ion violet, signal amber and alert rose are used only as functional accents.",
+        "Wordmark: ZAMASU only, bold tracked uppercase. Never stretch, outline or recolor it; no character art or borrowed logos.",
+        "Voice: exact, safety-first and provenance-aware. Keep CAD-derived / unverified labels visible beside every claim.",
+    ], size=16, lh=23, gap=11)
+    draw_text(sd, (100, 1150), "docs/BRAND.md  ·  tools/render_gallery.py --only brand", size=13,
+              fill=(100, 116, 139), mono=True)
+
+    # palette card
+    sd.rounded_rectangle([932, 158, 1936, 642], radius=28, fill=(7, 15, 13, 244),
+                         outline=(31, 75, 64), width=2)
+    draw_text(sd, (964, 184), "COLOR SYSTEM", size=20, fill=rgb(BRAND["jade"]), bold=True)
+    draw_text(sd, (964, 214), "Obsidian + jade primary  ·  violet, amber & rose functional accents",
+              size=14, fill=(148, 163, 184))
+    swatches = [
+        ("OBSIDIAN", "#08110E", "base / panels", None),
+        ("ZAMASU JADE", "#34D399", "primary accent / action", rgb(BRAND["jade"])),
+        ("ION MINT", "#A7F3D0", "light data / highlights", rgb(BRAND["mint"])),
+        ("ION VIOLET", "#8B5CF6", "secondary / tech accent", rgb("#a78bfa")),
+        ("SIGNAL AMBER", "#FBBF24", "caution / limits", rgb(BRAND["amber"])),
+        ("ALERT ROSE", "#FB7185", "stop / unverified", rgb(BRAND["rose"])),
+    ]
+    sx0, sy0, sw, sg = 964, 254, 300, 16
+    for i, (name, hx, role, txt_col) in enumerate(swatches):
+        col = i % 3
+        row = i // 3
+        x = sx0 + col * (sw + sg)
+        y = sy0 + row * 172
+        outline = (31, 75, 64) if hx == "#08110E" else rgb(hx)
+        sd.rounded_rectangle([x, y, x + sw, y + 92], radius=16,
+                             fill=rgb(hx), outline=outline, width=2)
+        draw_text(sd, (x + 2, y + 102), name, size=16, fill=WHITE, bold=True)
+        draw_text(sd, (x + 2, y + 125), hx, size=13, fill=txt_col or (148, 163, 184),
+                  bold=True, mono=True)
+        draw_text(sd, (x + 86, y + 125), role, size=12, fill=(100, 116, 139))
+
+    # type + voice card
+    sd.rounded_rectangle([932, 666, 1936, 1190], radius=28, fill=(7, 15, 13, 244),
+                         outline=(31, 75, 64), width=2)
+    draw_text(sd, (964, 692), "TYPE & VOICE", size=20, fill=rgb(BRAND["jade"]), bold=True)
+    draw_text(sd, (964, 722), "DejaVu Sans Bold display  /  DejaVu Sans Mono technical metadata",
+              size=14, fill=(148, 163, 184))
+    draw_zamasu_wordmark(sd, (964, 760), size=62, fill=WHITE, tracking=8.0)
+    draw_tracked_text(sd, (1448, 786), "PRECISION IN MOTION", size=14, fill=rgb(BRAND["mint"]),
+                      bold=True, tracking=2.0)
+    sd.line([(964, 844), (1904, 844)], fill=(31, 75, 64), width=2)
+    rows = [
+        ("DISPLAY", "DejaVu Sans Bold, tracked uppercase for wordmark, sheet headers and system names."),
+        ("TECHNICAL", "DejaVu Sans Mono for pins, limits, dimensions, command tokens and caveat tags."),
+        ("NAMING", "ZAMASU (project)  ·  ZAMASU Auto-Fire (subsystem)  ·  ZAMASU // TITLE (sheet headers)."),
+        ("VOICE", "Exact, safety-first, provenance-aware: state what is CAD-derived, verified or unverified; never hype or stock imagery."),
+    ]
+    ry = 862
+    for label, body in rows:
+        draw_tracked_text(sd, (964, ry), label, size=12, fill=rgb(BRAND["jade"]), bold=True, tracking=1.8)
+        f = font(16)
+        for j, line in enumerate(RL.wrap_text(sd, body, f, 902)):
+            sd.text((1082, ry + j * 22), line, font=f, fill=(214, 222, 235))
+        ry += 62
+    draw_text(sd, (964, 1130), "Provenance: inspired by public ORCAS audit findings; ORCAS is attribution context, not the identity.",
+              size=14, fill=(148, 163, 184))
+
+    # footer
+    sd.line([(64, 1212), (SW - 64, 1212)], fill=(31, 75, 64), width=2)
+    draw_text(sd, (64, 1224), "ZAMASU  ·  reticle-Z identity  ·  obsidian + jade + ion violet",
+              size=14, fill=(148, 163, 184))
+    draw_text(sd, (SW - 64, 1224), "BRAND SYSTEM / 01  ·  CAD-DERIVED VISUALS ONLY", size=13,
+              fill=(100, 116, 139), bold=True, mono=True, anchor="ra")
+    RL.save_image(sheet.convert("RGB"), OUT / "zamasu_brand_sheet.png")
+    return sheet.convert("RGB")
 
 
 # ---------------------------------------------------------------------------
@@ -1573,6 +1910,7 @@ GENERATORS = {
     "closeup": make_autofire_closeup,
     "architecture": make_system_architecture,
     "power": make_power_interlock,
+    "brand": make_brand_assets,
 }
 
 

@@ -1,4 +1,4 @@
-# Laptop Auto-Fire Host Software
+# ZAMASU Laptop Auto-Fire Host Software
 
 This directory is the laptop-side half of the auto-fire upgrade. It performs
 target detection, PID aiming, aim-box lock timing and fire gating, then sends
@@ -170,5 +170,5 @@ the host; two programs cannot own the serial port at once.
 - There is no ballistic lead, target classification, multi-target tracking or
   auto-recovery from `FAULT`; these are intentional safety/simplicity limits.
 - The software is inspired by ORCAS tracking ideas but is newly written for
-  this turret; it does not copy ORCAS firmware and is not validated as a
+  ZAMASU; it does not copy ORCAS firmware and is not validated as a
   weapon-control system.

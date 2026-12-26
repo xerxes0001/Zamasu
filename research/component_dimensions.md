@@ -21,7 +21,7 @@
 > - **Item 24 camera mount:** platform has Ø6.6 mm through hole + Ø12.4 × 1.6 mm underside recess at camera centre for a 1/4"-20 screw; verify camera thread/clip and screw protrusion (4.5 mm target for ISO 1222). No separate printed clamp is included yet; check actual camera.
 > - **Item 19 blaster:** final reference is **Worker Nightingale 1.0 envelope 220 (Y) × 165 (Z) × 40 (X) mm**, centered on tilt axis Z=180 mm. The pre-auto-fire baseline assumed manual trigger access only; the auto-fire upgrade adds an MG90S + 2 mm Bowden trigger actuator (see `docs/AUTOFIRE.md`). Measure the purchased blaster including trigger/guard, magazine/rails before final printing.
 
-**Project:** orcas-foam-turret-cad  
+**Project:** ZAMASU foam-dart turret (originally codenamed `orcas-foam-turret-cad`)  
 **Worker:** r3 (CAD research)  
 **List:** "Camera-Guided Foam Turret: Component List (12 V version, final list)", 26 items  
 **Hard constraint:** overall turret envelope ≤ **300 mm high × 250 mm long × 250 mm wide**  

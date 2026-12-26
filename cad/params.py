@@ -1,4 +1,4 @@
-"""Shared dimensions (mm) for the ORCAS-inspired 12 V foam-dart turret.
+"""Shared dimensions (mm) for the ZAMASU 12 V auto-fire foam-dart turret.
 
 Coordinate system: +X = right, +Y = forward (muzzle), +Z = up, origin on
 the floor under the pan axis.  Printable-part functions return CadQuery

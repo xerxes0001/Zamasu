@@ -1,4 +1,4 @@
-# Bill of Materials — 26-Item List + Printed Parts + Fasteners + Auto-Fire Kit
+# ZAMASU Bill of Materials — 26-Item List + Printed Parts + Fasteners + Auto-Fire Kit
 
 Unless noted, dimensions/stack-ups are in `cad/params.py` (mm). Items marked **verify** are representative off-the-shelf choices whose real dimensions must be caliper-checked before final printing. All 26 original list items remain accounted for in §1; the automatic-firing upgrade adds **extra kit items A1–A7** in §1.1 (not part of the original 26). Prices/vendors are intentionally not quoted.
 
@@ -70,7 +70,7 @@ Material: **PETG** recommended for all structural parts (base floor/shell/deck, 
 | `cradle_frame` | 1 | **87.4 × 188.0 × 175.0** | Z = 86.5–261.5; floor, trough walls to 129, tapered arms to 196, masts/pads to 261.5, camera insert holes; **integrated right-side MG90S trigger bracket** (riser web Z = 128–157.2, shelf Z = 157–160, cutout 23.2 × 12.8, 2 × Ø2.4 ear holes at 27.5 pitch, modeled servo axis (39.5, −51.25), max X = 57.0). See `docs/AUTOFIRE.md` and `docs/PRINTING.md`. |
 | `camera_platform` | 1 | 100.0 × 100.0 × 4.0 | Z = 261.5–265.5; separate shelf; tripod hole and M3 c'bores. |
 
-**Do not print** `stl/turret_assembly_preview.stl`: it is an all-shape visual preview (multiple overlapping bodies, not watertight), not a manufacturing file. `step/parts/*.step` are individual world-position STEP solids; `step/orcas_foam_turret_assembly.step` is the reference assembly containing **13 printed instances + 18 reference envelopes** (E-stop and rocker references are multi-piece bodies; see `verification.json`).
+**Do not print** `stl/turret_assembly_preview.stl`: it is an all-shape visual preview (multiple overlapping bodies, not watertight), not a manufacturing file. `step/parts/*.step` are individual world-position STEP solids; `step/zamasu_assembly.step` is the reference ZAMASU assembly containing **13 printed instances + 18 reference envelopes** (E-stop and rocker references are multi-piece bodies; see `verification.json`).
 
 ### Approx. filament mass (solid-volume lower bound)
 Using PETG density 1.27 g/cm³ and 100% infill as a conservative upper bound; actual parts with walls/infill will be lighter. Solid volumes from `verification.json` (mm³): foot 4 × 3,753.4 = 15,013.6 (TPU); base_bottom_plate 167,455.9; base_shell 115,045.2; top_deck 145,192.6; pan bracket 7,297.7; turntable 157,652.0; yoke 180,843.2; spacer 230.7; cradle 158,292.6; camera platform 39,410.5 → total **986,434.0 mm³ ≈ 1.25 kg solid-equivalent** (increase includes the integrated trigger bracket). With typical 4 walls/30–40% infill expect roughly **0.65–0.9 kg** PETG + feet; order at least **1.5 kg PETG** and some TPU/PLA for coupons.

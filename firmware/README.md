@@ -1,6 +1,6 @@
-# ESP32 Auto-Fire Controller Firmware
+# ZAMASU ESP32 Auto-Fire Controller Firmware
 
-`turret_controller/turret_controller.ino` is the ESP32-side fire controller for the auto-fire upgrade. It is intentionally small and fail-safe-first: the laptop does vision/PID and asks for motion/fire, while the ESP32 enforces limits, heartbeat loss, pulse length, release dwell and the E-stop monitor.
+`turret_controller/turret_controller.ino` is the ESP32-side fire controller for the ZAMASU auto-fire upgrade. It is intentionally small and fail-safe-first: the laptop does vision/PID and asks for motion/fire, while the ESP32 enforces limits, heartbeat loss, pulse length, release dwell and the E-stop monitor.
 
 > **Status:** source-complete, **not compiled or tested on hardware in this environment** (no Arduino/ESP32 toolchain or board here). Treat it as hardware-verification-gated until compiled, flashed and bench-tested with the trigger disconnected, darts removed and blaster power isolated. See `../docs/AUTOFIRE.md` and `../docs/SAFETY.md`.
 

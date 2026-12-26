@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build all printable STL/STEP deliverables and run geometry verification.
+"""Build all ZAMASU printable STL/STEP deliverables and run geometry verification.
 
 Run from project root:  python3 cad/build.py
 """
@@ -164,18 +164,20 @@ def main():
     }
 
     # assembly STEP
-    assy = cq.Assembly(name="ORCAS_foam_dart_turret")
+    assy = cq.Assembly(name="ZAMASU_foam_dart_turret")
+    # ZAMASU identity colourway (see docs/BRAND.md): obsidian/teal/jade base,
+    # violet yoke, amber spacer, orange cradle, rose camera platform.
     palette = {
-        "base_bottom_plate": cq.Color(0.20, 0.45, 0.75),
-        "base_shell": cq.Color(0.25, 0.55, 0.85),
-        "top_deck": cq.Color(0.30, 0.60, 0.90),
-        "pan_servo_bracket": cq.Color(0.30, 0.60, 0.90),
-        "turntable": cq.Color(0.20, 0.65, 0.70),
-        "yoke": cq.Color(0.90, 0.55, 0.15),
-        "pivot_spacer": cq.Color(0.90, 0.75, 0.20),
-        "cradle_frame": cq.Color(0.85, 0.35, 0.15),
-        "camera_platform": cq.Color(0.85, 0.45, 0.20),
-        "foot": cq.Color(0.25, 0.25, 0.25),
+        "base_bottom_plate": cq.Color(0.051, 0.580, 0.533),   # #0d9488
+        "base_shell": cq.Color(0.078, 0.722, 0.651),          # #14b8a6
+        "top_deck": cq.Color(0.369, 0.918, 0.831),            # #5eead4
+        "pan_servo_bracket": cq.Color(0.133, 0.827, 0.933),   # #22d3ee
+        "turntable": cq.Color(0.204, 0.827, 0.600),           # #34d399
+        "yoke": cq.Color(0.545, 0.361, 0.965),                # #8b5cf6
+        "pivot_spacer": cq.Color(0.992, 0.878, 0.278),        # #fde047
+        "cradle_frame": cq.Color(0.984, 0.573, 0.235),        # #fb923c
+        "camera_platform": cq.Color(0.984, 0.443, 0.522),     # #fb7185
+        "foot": cq.Color(0.392, 0.455, 0.545),                # #64748b
     }
     for name, w in printed.items():
         if name == "foot":
@@ -185,7 +187,7 @@ def main():
             assy.add(w, name=f"PRINT_{name}", color=palette.get(name, cq.Color(0.6, 0.6, 0.6)))
     for name, w in refs.items():
         assy.add(w, name=name, color=cq.Color(0.55, 0.55, 0.55))
-    assy_path = step_dir / "orcas_foam_turret_assembly.step"
+    assy_path = step_dir / "zamasu_assembly.step"
     assy.save(str(assy_path))
 
     # preview STL of all printed + reference envelopes

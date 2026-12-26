@@ -1,4 +1,4 @@
-# Safety, Electrical and Operating Notes — Auto-Fire Turret
+# ZAMASU Safety, Electrical and Operating Notes — Auto-Fire Turret
 
 This device combines a **3S lithium-polymer battery**, motor-driven pan/tilt mechanisms, an **automatic trigger actuator (MG90S + Bowden cable)** and a **motorised foam-dart blaster** that can fire without a human pulling the trigger when armed. Foam darts can cause eye injury, and LiPo batteries can ignite if shorted, overcharged, crushed or overheated. The CAD, firmware and host software in this repository do **not** certify electrical safety, structural strength, firmware behavior or compliance with local law. **You are responsible for safe construction, testing and use.** If you are not comfortable designing/validating the DC switching, trigger fail-safe, firmware and interlocks, get help from a qualified person.
 

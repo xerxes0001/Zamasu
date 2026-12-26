@@ -1,6 +1,6 @@
-# Automatic Target Detection and Firing — System Design, Protocol and Commissioning
+# ZAMASU Auto-Fire System — Detection, Protocol and Commissioning
 
-This document covers the auto-fire upgrade to the ORCAS-inspired 12 V foam-dart turret. It is the companion to `SAFETY.md` (rules and electrical protection), `DESIGN.md` (full CAD stack-up), `BOM.md` (parts), `PRINTING.md`, `ASSEMBLY.md`, `firmware/README.md` and `software/README.md`.
+This document covers the **ZAMASU Auto-Fire** upgrade to the ZAMASU 12 V auto-fire foam-dart turret. It is the companion to `SAFETY.md` (rules and electrical protection), `DESIGN.md` (full CAD stack-up), `BOM.md` (parts), `PRINTING.md`, `ASSEMBLY.md`, `firmware/README.md` and `software/README.md`.
 
 > **Verification status — read this first.** The CAD geometry, static collision checks and pure-Python protocol/host state-machine tests for this upgrade pass (see `../verification_autofire.md`). The ESP32 firmware has **not been compiled or run on hardware** in this environment, and the OpenCV/pyserial live host path has **not been run**. The MG90S trigger location, Bowden cable anchor/guard geometry, 5 V BEC mounting, fire-enable load rating and physical E-stop/blaster power interruption are **not physically verified**. The earlier independent audits (`../verification_independent_final.md`, `../verification_independent_geometry.md`) cover the **pre-auto-fire manual-firing** CAD package (commit `3f7cdc5`), not this upgrade. Do not load darts or connect blaster power until every hardware gate in §9/§10 is closed and the commissioning tests in §8 pass.
 
@@ -207,9 +207,9 @@ The firmware source is `../firmware/turret_controller/turret_controller.ino`; pi
 6. **Telemetry health:** host requires fresh STATUS (≤0.6 s), `estop_ok=true`, non-FAULT state before issuing MOVE/ARM/FIRE. If stale/disconnected it sends `SAFE` and resets lock; serial thread errors raise out of the loop and trigger `force_safe()`/shutdown.
 7. **Fault behavior:** on firmware FAULT or open E-stop, host sends SAFE, sends no MOVE, and resets lock. After E-stop closes and firmware reports SAFE, target must complete a fresh lock dwell before ARM; host never bypasses fault latching.
 
-## 7. ORCAS comparison and safety gaps not copied
+## 7. Source-audit comparison — ORCAS gaps not copied
 
-The public ORCAS turret and prior audits in `../research/` were reviewed for inspiration and failure modes. This upgrade borrows the **concept** of camera-guided tracking/PID targeting from ORCAS, but is newly written for this mechanical package and does not copy ORCAS code or claim ORCAS validation.
+ZAMASU is the project name and identity; ORCAS is retained here only as external provenance. The public ORCAS turret and prior audits in `../research/` were reviewed for inspiration and failure modes. This upgrade borrows the **concept** of camera-guided tracking/PID targeting from ORCAS, but is newly written for this mechanical package and does not copy ORCAS code or claim ORCAS validation.
 
 From the audits (`research/orcas_firmware_audit.md`, `research/orcas_software_hardware_audit.md`), ORCAS-style limitations that this design explicitly does **not** copy or rely on:
 

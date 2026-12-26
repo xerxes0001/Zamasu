@@ -1,6 +1,9 @@
-# ORCAS-inspired Camera-Guided Foam-Dart Turret — 12 V Auto-Fire CAD + Control Package
+# ZAMASU
+### Camera-Guided 12 V Auto-Fire Foam-Dart Turret
 
-![CAD-derived hero render of the ORCAS-inspired foam-dart turret](docs/images/hero_turret.png)
+![ZAMASU brand banner — reticle-Z monogram, ZAMASU wordmark and camera-guided 12 V auto-fire foam-dart turret descriptor](docs/images/zamasu_banner.png)
+
+![CAD-derived hero render of the ZAMASU foam-dart turret](docs/images/hero_turret.png)
 
 *CAD-derived software render of the modeled assembly — **not a physical photograph**. Opaque parts are the 10 unique printed PETG parts; translucent ghosts are purchased-part reference envelopes (blaster, servos, webcam, battery, electronics, E-stop, fire-enable module). See the full [Visual Gallery](docs/GALLERY.md).*
 
@@ -10,13 +13,13 @@
 ![live host path: not run](https://img.shields.io/badge/live%20host%20path-not%20run-ef4444?style=flat-square)
 ![hardware interlocks: not verified](https://img.shields.io/badge/hardware%20interlocks-not%20verified-ef4444?style=flat-square)
 
-An editable, dimensionally constrained CadQuery mechanical design and control package for a **camera-guided, automatic-firing 12 V foam-dart turret** built around the 26-item component list and inspired by the ORCAS project and `turret-sim`. The laptop runs target detection, PID aiming and fire gating; an ESP32 drives the pan/tilt STS3215 servos, an MG90S-class trigger servo over a 2 mm Bowden cable, and an opto-isolated fire-enable module that interrupts **blaster drive power only**. A separate hardware E-stop/contactor safety chain removes the turret servo bus, the MG90S 5 V BEC and the blaster supply.
+**ZAMASU** is an editable, dimensionally constrained CadQuery mechanical design and control package for a **camera-guided, automatic-firing 12 V foam-dart turret** built around the 26-item component list. The concept is inspired by the public ORCAS project and `turret-sim` (see [License / provenance](#license--provenance)); ZAMASU is the project's own name and visual identity. The laptop runs target detection, PID aiming and fire gating; an ESP32 drives the pan/tilt STS3215 servos, an MG90S-class trigger servo over a 2 mm Bowden cable, and an opto-isolated fire-enable module that interrupts **blaster drive power only**. A separate hardware E-stop/contactor safety chain removes the turret servo bus, the MG90S 5 V BEC and the blaster supply.
 
 The package contains printable STLs, per-part and full-assembly STEP files, parametric CAD source, verification scripts/reports, ESP32 firmware source, laptop host software/tests, a BOM (the complete 26-item list plus extra auto-fire kit items A1–A7), printing/assembly/safety/auto-fire documentation, and a reproducible CAD-derived visual gallery.
 
 > **Status — read first.** The **auto-fire upgrade self-check** passes: CAD rebuild and static collision checks are clean for the modeled envelopes, and hardware-free protocol/host state-machine tests pass (**7 protocol + 12 host-logic tests**; see [`verification_autofire.md`](verification_autofire.md)). **This is not a physical or independent verification of the upgrade:** the ESP32 firmware is source-complete but **not compiled/flashed/bench-tested** here; the OpenCV/pyserial live host path (camera, serial reader, threads, preview) has **not run**; the MG90S geometry/trigger location, Bowden/clevis/return-spring linkage, 5 V BEC, fire-enable load rating, fuse/contactor DC ratings and physical E-stop/blaster power interruption are **not verified**. The prior independent audits (`verification_independent_final.md`, `verification_independent_geometry.md`) are historical and cover only the **pre-auto-fire manual-firing** package at commit `3f7cdc5`. Do not load darts or connect blaster power until every hardware gate in [`docs/AUTOFIRE.md`](docs/AUTOFIRE.md) §9 and [`docs/SAFETY.md`](docs/SAFETY.md) is closed and the staged commissioning passes.
 
-**Start here:** [Visual Gallery](docs/GALLERY.md) · [Auto-fire design](docs/AUTOFIRE.md) · [Safety & wiring rules](docs/SAFETY.md) · [Full CAD design](docs/DESIGN.md) · [BOM](docs/BOM.md) · [Printing](docs/PRINTING.md) · [Assembly](docs/ASSEMBLY.md) · [Firmware](firmware/README.md) · [Host software](software/README.md) · [Verification](verification_autofire.md)
+**Start here:** [Visual Gallery](docs/GALLERY.md) · [Brand system](docs/BRAND.md) · [Auto-fire design](docs/AUTOFIRE.md) · [Safety & wiring rules](docs/SAFETY.md) · [Full CAD design](docs/DESIGN.md) · [BOM](docs/BOM.md) · [Printing](docs/PRINTING.md) · [Assembly](docs/ASSEMBLY.md) · [Firmware](firmware/README.md) · [Host software](software/README.md) · [Verification](verification_autofire.md)
 
 ---
 
@@ -45,17 +48,20 @@ The package contains printable STLs, per-part and full-assembly STEP files, para
 
 ---
 
-## Visual gallery
+## ZAMASU visual identity & gallery
+
+The **ZAMASU** identity — reticle-Z monogram, tracked wordmark, obsidian/jade palette and voice rules — is documented in **[`docs/BRAND.md`](docs/BRAND.md)**, with the standalone mark (`docs/images/zamasu_mark.png`), README banner (`docs/images/zamasu_banner.png`) and identity sheet (`docs/images/zamasu_brand_sheet.png`).
 
 All visuals are generated from the repository's actual CAD tessellations/STL meshes or from `cad/params.py` + verification values with a dependency-light CPU renderer. **No physical photos exist in this repository**; every image is labeled as a CAD-derived render. Full-resolution sheets, individual part cards, captions and data tables are in **[`docs/GALLERY.md`](docs/GALLERY.md)**.
 
-![Annotated CAD overview of the turret](docs/images/annotated_overview.png)
+![ZAMASU annotated CAD overview of the turret](docs/images/annotated_overview.png)
 
 *Annotated overview of the modeled assembly. Opaque = printed parts; translucent ghosts = reference envelopes for purchased components. Full gallery: [docs/GALLERY.md](docs/GALLERY.md).*
 
 | Visual (in gallery) | What it shows |
 |---|---|
-| [Hero render](docs/images/hero_turret.png) | Full assembly with printed parts and ghost envelopes |
+| [ZAMASU banner & brand sheet](docs/images/zamasu_banner.png) · [BRAND.md](docs/BRAND.md) | Reticle-Z mark, wordmark, palette and voice rules |
+| [Hero render](docs/images/hero_turret.png) | Full ZAMASU assembly with printed parts, ghost envelopes and brand lockup |
 | [Annotated overview](docs/images/annotated_overview.png) | Main structural, drive, camera and auto-fire groups |
 | [Exploded assembly](docs/images/turret_exploded.png) | Print/assembly stack and reference package relationship |
 | [Parts gallery](docs/images/parts_gallery.png) + 10 cards in `docs/images/parts/` | Every unique printed STL, dimensions and mass data |
@@ -71,7 +77,7 @@ Reproduce every image with `python3 tools/render_gallery.py` (see [Reproducing t
 
 ## System architecture
 
-![System architecture diagram: laptop host, USB serial, ESP32 firmware, pan/tilt, trigger, fire-enable outputs and hardware E-stop/contactor](docs/images/system_architecture.png)
+![ZAMASU system architecture diagram: laptop host, USB serial, ESP32 firmware, pan/tilt, trigger, fire-enable outputs and hardware E-stop/contactor](docs/images/system_architecture.png)
 
 *Control and safety architecture. Details in [docs/AUTOFIRE.md](docs/AUTOFIRE.md), [firmware/README.md](firmware/README.md) and [software/README.md](software/README.md).*
 
@@ -103,7 +109,7 @@ The list calls for a **“Base plate, about 32 × 22 cm”**, which violates the
 
 ### Dimensions, envelopes and Z-stack
 
-![Dimensioned orthographic views of the turret with hard envelope and Z-stack data](docs/images/turret_dimensions.png)
+![ZAMASU dimensioned orthographic views of the turret with hard envelope and Z-stack data](docs/images/turret_dimensions.png)
 
 *Front and right-side elevations with hard envelope and Z-stack footnotes. CAD-derived; dimensions in mm.*
 
@@ -134,7 +140,7 @@ The list calls for a **“Base plate, about 32 × 22 cm”**, which violates the
 
 ### Motion envelope
 
-![Pan and tilt motion envelope sheet with tilt sweep at minus ten, zero and plus ten degrees](docs/images/motion_envelope.png)
+![ZAMASU pan and tilt motion envelope sheet with tilt sweep at minus ten, zero and plus ten degrees](docs/images/motion_envelope.png)
 
 *CAD-derived tilt-sweep and motion-envelope sheet. The envelope is checked only at −10°/0°/+10°; cable loops, Bowden sheath/spring, real connectors, straps and dense pan+tilt combinations are not in the check.*
 
@@ -148,7 +154,7 @@ To adapt dimensions, edit [`cad/params.py`](cad/params.py) first and rebuild bot
 
 ## Printed parts & materials
 
-![Gallery of all 10 unique printed parts with dimensions](docs/images/parts_gallery.png)
+![ZAMASU gallery of all 10 unique printed parts with dimensions](docs/images/parts_gallery.png)
 
 *All 10 unique printed parts rendered from `stl/*.stl`; cards for each individual part are in [`docs/GALLERY.md`](docs/GALLERY.md#individual-part-cards). Print settings, orientation, supports and coupon guidance are in [`docs/PRINTING.md`](docs/PRINTING.md).*
 
@@ -175,7 +181,7 @@ To adapt dimensions, edit [`cad/params.py`](cad/params.py) first and rebuild bot
 
 ## Auto-fire MG90S trigger bracket
 
-![Close-up CAD render of the integrated MG90S trigger bracket, ghost blaster and servo envelopes with 8.1 mm gap](docs/images/autofire_closeup.png)
+![ZAMASU close-up CAD render of the integrated MG90S trigger bracket, ghost blaster and servo envelopes with 8.1 mm gap](docs/images/autofire_closeup.png)
 
 *CAD-derived close-up of the right-side cradle bracket (orange), ghost yellow MG90S envelope and ghost blue blaster envelope. Numbered markers match the in-image spec panel. The Bowden cable, clevis, horn hardware, trigger anchor, spring and real trigger are **not modeled**.*
 
@@ -275,7 +281,7 @@ ESP32 replies use the same `$...*XX` framing: `ACK,<CMD>`, `ERR,<code>,<detail>`
 
 ## Power, E-stop & safety interlocks
 
-![Power distribution and safety interlock diagram with turret 3S path, blaster battery path, E-stop contactor, fire-enable, fuse/rating gates and commissioning proof](docs/images/power_interlock.png)
+![ZAMASU power distribution and safety interlock diagram with turret 3S path, blaster battery path, E-stop contactor, fire-enable, fuse/rating gates and commissioning proof](docs/images/power_interlock.png)
 
 *Power topology and interlocks (design intent; not a certified wiring diagram). Full-resolution diagram and notes are in [`docs/GALLERY.md`](docs/GALLERY.md#8-power-distribution--safety-interlocks).*
 
@@ -350,8 +356,8 @@ Requirements: CadQuery/OCP, NumPy, Pillow, trimesh, DejaVu fonts (`/usr/share/fo
 
 ```bash
 python3 tools/render_gallery.py --list                  # generator names
-python3 tools/render_gallery.py                         # render all images + 10 part cards
-python3 tools/render_gallery.py --only hero architecture power
+python3 tools/render_gallery.py                         # render all images + brand assets + part cards
+python3 tools/render_gallery.py --only brand hero architecture power
 ```
 
 `tools/render_lib.py` projects actual CadQuery tessellations/STL meshes with an orthographic camera, directional shading and a per-pixel z-buffer, then composites with Pillow; no stock photos, GPU, display or external rendering service are used. The 2D sheets are drawn from `cad/params.py`, `verification.json`, firmware/software defaults and docs values. Outputs go to `docs/images/` and `docs/images/parts/`; see [`docs/GALLERY.md`](docs/GALLERY.md).
@@ -412,9 +418,9 @@ Do **not** print final structural parts or apply power until these are measured/
 
 | Path | Contents |
 |---|---|
-| `README.md`, `docs/GALLERY.md` | Project landing page and visual gallery/atlas with captions, tables and render-reproduction instructions |
-| `docs/images/`, `docs/images/parts/` | Generated gallery sheets, architecture/power diagrams, dimension/motion/closeup visuals and 10 individual part cards |
-| `tools/render_gallery.py`, `tools/render_lib.py` | Reproducible CPU software renderer over CadQuery/STL geometry and Pillow diagrams |
+| `README.md`, `docs/GALLERY.md`, `docs/BRAND.md` | Project landing page, visual gallery/atlas and ZAMASU brand guidelines (mark, palette, wordmark, voice, provenance) |
+| `docs/images/`, `docs/images/parts/` | Generated brand assets, gallery sheets, architecture/power diagrams, dimension/motion/closeup visuals and 10 individual part cards |
+| `tools/render_gallery.py`, `tools/render_lib.py` | Reproducible CPU renderer over CadQuery/STL geometry, Pillow diagrams and ZAMASU brand assets |
 | `cad/params.py` | Single source of truth for all dimensions (mm), including trigger servo/bracket, BEC/fire-enable envelopes and clearances. Edit here first. |
 | `cad/parts_base.py` | Foot, base floor (with fire-module tie slots), base shell, top deck, pan servo bracket, turntable |
 | `cad/parts_motion.py` | Yoke, pivot spacer, cradle frame (with integrated MG90S shelf/web/cutout/ear holes), camera platform |
@@ -423,7 +429,7 @@ Do **not** print final structural parts or apply power until these are measured/
 | `cad/check_static.py` | Static pairwise interference check across all printed/reference shapes; writes `static_collision_report.json` |
 | `stl/*.stl` | Current print-oriented STLs for the 10 unique printed parts + `turret_assembly_preview.stl` (all components, not for printing) |
 | `step/parts/*.step` | Individual printed parts in world assembly coordinates |
-| `step/orcas_foam_turret_assembly.step` | Full assembly STEP with printed parts + reference envelopes |
+| `step/zamasu_assembly.step` | Full ZAMASU assembly STEP (`ZAMASU_foam_dart_turret`) with printed parts + reference envelopes |
 | `verification.json`, `static_collision_report.json` | Current build/geometry/envelope/collision/clearance reports |
 | `verification_autofire.md` | **Current self-check** of auto-fire CAD/static checks + software tests, firmware/live-path status and open hardware gates |
 | `verification_independent_final.md`, `verification_independent_geometry.md` | **Historical pre-auto-fire independent audits** of commit `3f7cdc5` (bannered with scope note; do not treat as auto-fire verification) |
@@ -451,4 +457,4 @@ This device combines a 3S LiPo, motor-driven pan/tilt, an automatic trigger actu
 
 ## License / provenance
 
-Original CAD, documentation, firmware, software and CAD-derived gallery renders in this repository were created for this project from the 26-item list, the public ORCAS audits in `research/`, and public component research. Purchased component dimensions and vendors remain subject to their own datasheets and your physical verification. ORCAS concepts were used only as inspiration; no ORCAS code is copied. No physical photographs or stock imagery are included; all gallery visuals are generated from the repository's own geometry/data by `tools/render_gallery.py`.
+**ZAMASU** is the project name and visual identity created for this design package (reticle-Z monogram, tracked wordmark, obsidian/jade palette; see [`docs/BRAND.md`](docs/BRAND.md)). The name and identity are not affiliated with, sponsored by or endorsed by any other project, brand or franchise. Original CAD, documentation, firmware, software and CAD-derived gallery renders in this repository were created for this project from the 26-item list, the public ORCAS audits in `research/`, and public component research. Purchased component dimensions and vendors remain subject to their own datasheets and your physical verification. ORCAS was used only as concept inspiration and historical audit provenance; no ORCAS code is copied. No physical photographs or stock imagery are included; all gallery visuals are generated from the repository's own geometry/data by `tools/render_gallery.py`.

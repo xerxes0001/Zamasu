@@ -1,16 +1,32 @@
-# Visual Gallery & CAD-Derived Render Atlas
+# ZAMASU Visual Gallery & CAD-Derived Render Atlas
 
-This gallery is the visual companion to the [main README](../README.md). Every image here is a **CAD-derived render or drawing**, generated from the repository's own CadQuery geometry, STL meshes, `cad/params.py` values and verification data. There are **no physical photographs** in this repository, and none of these images is a photograph of an assembled, powered or fired device.
+This gallery is the visual companion to the [main README](../README.md) and the **ZAMASU** identity guide in [BRAND.md](BRAND.md). Every image here is a **CAD-derived render or drawing**, generated from the repository's own CadQuery geometry, STL meshes, `cad/params.py` values and verification data. There are **no physical photographs** in this repository, and none of these images is a photograph of an assembled, powered or fired device.
 
 > **What the pictures do and do not prove.** Opaque colored bodies are modeled printed parts; translucent "ghost" bodies are purchased-part reference envelopes; dimensions and annotations are drawn from `cad/params.py` and `verification.json`. The images show the **modeled design intent** only. They are not evidence that the ESP32 firmware is compiled/tested, that the laptop camera/serial path has run, or that real trigger linkage, MG90S geometry, 5 V BEC, fire-enable module, E-stop/contactor or blaster power interruption work on hardware. Read [SAFETY.md](SAFETY.md), [AUTOFIRE.md](AUTOFIRE.md) and [verification_autofire.md](../verification_autofire.md) before building or applying power.
 
 ---
 
-## 1. Hero — the modeled turret
+## 0. ZAMASU brand identity
 
-![CAD-derived hero render of the ORCAS-inspired auto-fire foam-dart turret](images/hero_turret.png)
+![ZAMASU brand banner — reticle-Z monogram, ZAMASU wordmark and turret descriptor](images/zamasu_banner.png)
 
-*Software-rendered hero view of the full assembly from CadQuery tessellations. Opaque printed parts: blue base and pan bracket, teal turntable, purple yoke, orange cradle frame with the integrated MG90S trigger bracket, and rose camera platform. Translucent reference envelopes show the Worker Nightingale 1.0-class blaster, 12 V pan/tilt STS3215 servos, MG90S trigger servo, webcam, LiPo, ESP32, adapter, E-stop, switch and fire-enable module. No physical prototype or photo is depicted.*
+*ZAMASU identity banner.* The project uses a **reticle-Z monogram** (segmented targeting ring, cardinal ticks and a geometric Z with jade diagonal and cloud-white bars), a bold tracked **ZAMASU** wordmark, and an obsidian/void + jade palette with ion-violet, signal-amber and alert-rose functional accents. Full usage rules, color values, typography and provenance are in [BRAND.md](BRAND.md).
+
+![ZAMASU reticle-Z mark on an obsidian tile](images/zamasu_mark.png)
+
+*Standalone mark (`images/zamasu_mark.png`).* It is built from Pillow vector primitives in `tools/render_gallery.py`; no character art, borrowed logos or stock imagery is used.
+
+![ZAMASU identity sheet showing the primary lockup, palette and type/voice rules](images/zamasu_brand_sheet.png)
+
+*Identity sheet (`images/zamasu_brand_sheet.png`): primary lockup, color system, typography sample and voice rules.* Rebuild all three brand assets with `python3 tools/render_gallery.py --only brand`.
+
+---
+
+## 1. Hero — the modeled ZAMASU turret
+
+![CAD-derived hero render of the ZAMASU auto-fire foam-dart turret with brand lockup and system snapshot](images/hero_turret.png)
+
+*Software-rendered hero view of the full assembly from CadQuery tessellations, framed with the ZAMASU lockup and system snapshot. Opaque printed parts use the ZAMASU colorway: dark-teal base floor, teal shell and aqua deck/pan bracket, emerald turntable, ion-violet yoke, amber spacer, orange cradle frame with the integrated MG90S trigger bracket, rose camera platform and slate feet. Translucent reference envelopes show the Worker Nightingale 1.0-class blaster, 12 V pan/tilt STS3215 servos, MG90S trigger servo, webcam, LiPo, ESP32, adapter, E-stop, switch and fire-enable module. The `*LINKAGE UNVERIFIED` note and all build/verification caveats remain visible. No physical prototype or photo is depicted.*
 
 **High-level facts encoded in the model**
 
@@ -29,7 +45,7 @@ This gallery is the visual companion to the [main README](../README.md). Every i
 
 ## 2. Annotated overview
 
-![Annotated CAD overview of the turret assembly](images/annotated_overview.png)
+![ZAMASU annotated CAD overview of the turret assembly](images/annotated_overview.png)
 
 *Annotated assembly overview.* The callouts identify the main structural and reference groups in the modeled stack: base enclosure, pan drive, tilted yoke/cradle, blaster trough, camera platform and the auto-fire trigger and fire-enable hardware. Callout placement is cosmetic; drive dimensions and positions come from `cad/params.py`.
 
@@ -37,7 +53,7 @@ This gallery is the visual companion to the [main README](../README.md). Every i
 
 ## 3. Exploded assembly
 
-![Exploded CAD view of the printed structure and reference packages](images/turret_exploded.png)
+![ZAMASU exploded CAD view of the printed structure and reference packages](images/turret_exploded.png)
 
 *Exploded assembly view of the printed structure and major reference components.* Use this as a visual guide to the stack-up order: base floor/shell/deck → pan bracket and servo → lazy susan and turntable → yoke and bearing/pivot → cradle frame with mast pads → camera platform → blaster, camera and electronics/service envelopes. For the complete fastener schedule, assembly sequence and torque/engagement notes, use [ASSEMBLY.md](ASSEMBLY.md) and [BOM.md](BOM.md) §3.
 
@@ -45,7 +61,7 @@ This gallery is the visual companion to the [main README](../README.md). Every i
 
 ## 4. Printed-parts gallery
 
-![Gallery of all 10 unique printed parts with dimensions](images/parts_gallery.png)
+![ZAMASU printed-parts gallery of all 10 unique parts with dimensions](images/parts_gallery.png)
 
 *All 10 unique printed parts rendered from the print-oriented STLs in `stl/`.* Dimensions shown are from `verification.json`; PETG density 1.27 g/cm³ at 100% infill gives a conservative solid-equivalent mass, not a slicer estimate. TPU is allowed for the feet; structural PETG is recommended.
 
@@ -102,7 +118,7 @@ Useful reminders from `docs/BOM.md`:
 
 ### Dimensioned orthographic sheet
 
-![Dimensioned front and side elevations with hard-envelope and Z-stack footnotes](images/turret_dimensions.png)
+![ZAMASU dimensioned front and side elevations with hard-envelope and Z-stack footnotes](images/turret_dimensions.png)
 
 *Front (+Y view) and right-side elevations drawn from the actual modeled envelopes.* The dashed box is the **250 L × 250 W × 300 H mm** hard limit. Dimensions are in millimeters. The footer records the Z-stack anchors: floor Z=0, feet 0–10, base plate 10–28, base shell 14–52, top deck 52–56, bearing 56–63.94, turntable 64–70, tilt axis Z=173, cradle 86.5–261.5, camera platform 261.5–265.5, webcam reference top 294.5 mm.
 
@@ -152,7 +168,7 @@ The ±10° tilt margins are intentionally tight (~4.7 mm length, ~4.4 mm height)
 
 ### Pan/tilt motion envelope
 
-![Motion envelope sheet showing tilt sweep at minus ten, zero and plus ten degrees with pan and tilt gauges](images/motion_envelope.png)
+![ZAMASU motion-envelope sheet showing tilt sweep at minus ten, zero and plus ten degrees with pan and tilt gauges](images/motion_envelope.png)
 
 *Motion-envelope sheet.* The cradle, blaster, camera and trigger hardware tilt about the horizontal tilt axis at **Z = 173 mm**; the pan axis is vertical through the base center. Firmware limits are **pan ±120°** and **tilt ±10°**, with ramp limits of **60°/s pan** and **20°/s tilt**; host software additionally caps commands at **45°/s pan** and **15°/s tilt**. There is no homing sensor or encoder readback: the cradle must start physically near level 0,0, and servo-internal limits should be configured as a second layer.
 
@@ -166,7 +182,7 @@ The ±10° tilt margins are intentionally tight (~4.7 mm length, ~4.4 mm height)
 
 ## 6. Auto-fire MG90S trigger bracket close-up
 
-![Close-up CAD render of the integrated MG90S trigger bracket on the cradle frame](images/autofire_closeup.png)
+![ZAMASU close-up CAD render of the integrated MG90S trigger bracket on the cradle frame](images/autofire_closeup.png)
 
 *Close-up of the right-side cradle bracket.* Solid orange is the actual printed `cradle_frame` geometry; ghost blue is the blaster reference envelope; ghost yellow is the purchased MG90S-class servo envelope. Numbered markers match the specification panel in the image. The **2 mm Bowden cable, clevis, horn hardware, trigger anchor, trigger guard, return spring and real trigger geometry are not modeled**; the close-up shows where the servo is intended to mount and the modeled clearance to the blaster envelope.
 
@@ -198,7 +214,7 @@ See [docs/AUTOFIRE.md](AUTOFIRE.md) and [docs/SAFETY.md](SAFETY.md) for the full
 
 ## 7. System architecture & control spine
 
-![System architecture diagram linking laptop host, USB serial, ESP32 firmware and pan/tilt, trigger and fire-enable outputs above the hardware E-stop/contactor banner](images/system_architecture.png)
+![ZAMASU system architecture diagram linking laptop host, USB serial, ESP32 firmware and pan/tilt, trigger and fire-enable outputs above the hardware E-stop/contactor banner](images/system_architecture.png)
 
 *Control and safety architecture.* The laptop performs vision, PID aiming, lock dwell and fire policy; the ESP32 enforces real-time limits, trigger PWM, fire-enable, E-stop monitoring and the heartbeat watchdog; the hardware E-stop/contactor is the independent primary layer.
 
@@ -254,7 +270,7 @@ See [docs/AUTOFIRE.md](AUTOFIRE.md) and [docs/SAFETY.md](SAFETY.md) for the full
 
 ## 8. Power distribution & safety interlocks
 
-![Power distribution and interlock diagram with two battery paths, E-stop contactor, fire-enable and commissioning notes](images/power_interlock.png)
+![ZAMASU power distribution and interlock diagram with two battery paths, E-stop contactor, fire-enable and commissioning notes](images/power_interlock.png)
 
 *Power topology and safety architecture (design intent).* Two independent battery paths are separated unless the blaster manual permits otherwise. The hardware E-stop NC loop holds a DC-rated contactor/relay energized; pressing E-stop or losing the loop drops the contactor and removes all motive/blaster power. GPIO26/GPIO27 are secondary electronic layers, not substitutes for the physical safety chain.
 
@@ -306,7 +322,7 @@ The gallery is fully reproducible from the repository (no stock photos, external
 # from repository root
 python3 tools/render_gallery.py --list          # show generator names
 python3 tools/render_gallery.py                 # render every image + 10 part cards
-python3 tools/render_gallery.py --only hero architecture power   # subset
+python3 tools/render_gallery.py --only brand hero architecture power   # subset
 ```
 
 How the images are made:
@@ -321,6 +337,7 @@ How the images are made:
 ## 10. Related documents
 
 - [Main README](../README.md) — overview, design tables, quick start and repository map.
+- [BRAND.md](BRAND.md) — ZAMASU brand system: reticle-Z mark, palette, typography, voice rules, provenance and asset rebuild command.
 - [DESIGN.md](DESIGN.md) — full CAD design, coordinate system, stack-ups, assumptions and open fit items.
 - [AUTOFIRE.md](AUTOFIRE.md) — auto-fire architecture, trigger bracket, wiring, protocol, commissioning stages and gates.
 - [SAFETY.md](SAFETY.md) — hazards, mandatory rules, power/E-stop/fire-enable requirements and pre-op checklist.
@@ -329,4 +346,4 @@ How the images are made:
 - [verification_autofire.md](../verification_autofire.md) — current self-check and open hardware gates.
 - [software/README.md](../software/README.md) and [firmware/README.md](../firmware/README.md) — host options and firmware pinout/protocol/calibration.
 
-**Bottom line:** the modeled package is visually and dimensionally detailed, and its CAD/static checks plus hardware-free software tests pass; the physical auto-fire upgrade — firmware, live host path, trigger linkage and electrical safety interlocks — is **not yet verified**. Do not load darts or connect blaster power until every gate in `docs/AUTOFIRE.md` §9 and `docs/SAFETY.md` is closed.
+**Bottom line:** the modeled ZAMASU package is visually and dimensionally detailed, and its CAD/static checks plus hardware-free software tests pass; the physical auto-fire upgrade — firmware, live host path, trigger linkage and electrical safety interlocks — is **not yet verified**. Do not load darts or connect blaster power until every gate in `docs/AUTOFIRE.md` §9 and `docs/SAFETY.md` is closed.

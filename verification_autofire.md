@@ -1,6 +1,6 @@
-# Auto-Fire Upgrade Verification Summary
+# ZAMASU Auto-Fire Upgrade Verification Summary
 
-Date: 2026-12-26. Scope: **self-check of the auto-fire upgrade** (CAD rebuild/static checks and hardware-free software tests) plus explicit status of firmware/live/hardware verification. This is **not** an independent audit; the independent audits in this repository predate the auto-fire upgrade and are explicitly scoped below.
+Date: 2026-12-26. Scope: **self-check of the ZAMASU auto-fire upgrade** (CAD rebuild/static checks and hardware-free software tests) plus explicit status of firmware/live/hardware verification. This is **not** an independent audit; the independent audits in this repository predate the auto-fire upgrade and are explicitly scoped below.
 
 ## 1. CAD build and collision self-checks (passed)
 

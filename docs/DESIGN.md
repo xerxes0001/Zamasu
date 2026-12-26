@@ -1,8 +1,8 @@
-# Design Description — ORCAS-Inspired 12 V Auto-Fire Foam-Dart Turret
+# ZAMASU Design Description — 12 V Auto-Fire Foam-Dart Turret
 
 ## 1. Purpose, scope and non-goals
 
-This is the mechanical design package for a **camera-guided, automatic-firing foam-dart turret** built around the 26-item “Camera-Guided Foam Turret: Component List (12 V version, final list)”, plus an auto-fire kit (extra BOM items A1–A7). It is inspired by the concept of the public ORCAS turret (audited in `research/orcas_firmware_audit.md`, `orcas_software_hardware_audit.md`) and by `turret-sim`, but it is a newly designed measured-envelope system sized to a hard limit of **300 mm high × 250 mm long × 250 mm wide**.
+This is the mechanical design package for **ZAMASU**, a **camera-guided, automatic-firing 12 V foam-dart turret** built around the 26-item “Camera-Guided Foam Turret: Component List (12 V version, final list)”, plus an auto-fire kit (extra BOM items A1–A7). It is inspired by the concept of the public ORCAS turret (audited in `research/orcas_firmware_audit.md`, `orcas_software_hardware_audit.md`) and by `turret-sim`, but it is a newly designed measured-envelope system sized to a hard limit of **300 mm high × 250 mm long × 250 mm wide**.
 
 Included: editable CadQuery source, printable STLs, per-part and assembly STEP, complete 26-item BOM accounting plus extra auto-fire items, printing/assembly/safety documentation, an ESP32 controller firmware source, and a laptop host (OpenCV HSV detection/PID/lock/fire gating + protocol/tests). The auto-fire upgrade adds an integrated right-side MG90S trigger-servo bracket in `cradle_frame`, a generic fire-enable board envelope in the base, and control/safety architecture documented in `AUTOFIRE.md` and `SAFETY.md`. **Not included physically or verified:** the Bowden cable/clevis/trigger linkage, 5 V BEC/relay envelopes, a slip ring, manufactured drawings for purchased parts, or physical validation of the firmware/software/hardware.
 

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Laptop host for automatic target detection, aiming and fire gating.
+"""ZAMASU laptop host for automatic target detection, aiming and fire gating.
 
 Adapted from the ORCAS tracking concept (HSV target mask + PID aiming + lock
-dwell before firing) but built for our laptop + USB webcam + ESP32 + STS3215
-pan/tilt + MG90S trigger-servo architecture.  Safety is deliberately layered:
+dwell before firing) into an original host for this laptop + USB webcam +
+ESP32 + STS3215 pan/tilt + MG90S trigger-servo architecture.  Safety is deliberately layered:
 
 * The host only arms/fires when `--arm` is explicitly supplied, a target is
   continuously inside the aim box for the lock dwell, the ESP32 telemetry is

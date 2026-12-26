@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Small dependency-light software renderer for the ORCAS foam-dart turret.
+"""Small dependency-light software renderer for the ZAMASU foam-dart turret.
 
 The repository has no GPU/display in its build environment, so the gallery
 images are produced by projecting the actual CadQuery tessellations / STL
@@ -453,6 +453,33 @@ def draw_text(draw: ImageDraw.ImageDraw, xy, text: str, size=28, fill=(255, 255,
               bold=False, mono=False, anchor="la", stroke=0, stroke_fill=None):
     draw.text(xy, text, font=font(size, bold=bold, mono=mono), fill=fill, anchor=anchor,
               stroke_width=stroke, stroke_fill=stroke_fill)
+
+
+def tracked_text_width(draw: ImageDraw.ImageDraw, text: str, size=28, bold=False,
+                       mono=False, tracking=0) -> float:
+    """Width in pixels of text drawn with extra letter spacing."""
+    if not text:
+        return 0.0
+    f = font(size, bold=bold, mono=mono)
+    return sum(draw.textlength(ch, font=f) for ch in text) + max(0, len(text) - 1) * tracking
+
+
+def draw_tracked_text(draw: ImageDraw.ImageDraw, xy, text: str, size=28,
+                      fill=(255, 255, 255), bold=False, mono=False, tracking=0,
+                      anchor="la") -> float:
+    """Draw text with letter spacing; horizontal anchor l/m/r, vertical anchor from PIL."""
+    f = font(size, bold=bold, mono=mono)
+    x, y = float(xy[0]), float(xy[1])
+    width = tracked_text_width(draw, text, size=size, bold=bold, mono=mono, tracking=tracking)
+    if anchor and anchor[0] == "m":
+        x -= width / 2.0
+    elif anchor and anchor[0] == "r":
+        x -= width
+    char_anchor = ("l" + anchor[1]) if anchor and len(anchor) == 2 else "la"
+    for i, ch in enumerate(text):
+        draw.text((x, y), ch, font=f, fill=fill, anchor=char_anchor)
+        x += draw.textlength(ch, font=f) + (tracking if i < len(text) - 1 else 0)
+    return width
 
 
 def draw_multiline(draw: ImageDraw.ImageDraw, xy, lines, size=24, fill=(230, 237, 247),

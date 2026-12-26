@@ -1,4 +1,4 @@
-# Assembly Guide — Auto-Fire Upgrade
+# ZAMASU Assembly Guide — Auto-Fire Upgrade
 
 Read `docs/PRINTING.md`, `docs/SAFETY.md` and `docs/AUTOFIRE.md` first. Dimensions are mm; the full stack-up is in `docs/DESIGN.md`. **Do not apply power or connect a blaster battery until the power/safety checks in §8–§9 and `docs/SAFETY.md` are complete.** The auto-fire hardware (MG90S/Bowden linkage, 5 V BEC, safety contactor, inline blaster harness, fire-enable module) is **not physically verified**; measure the real parts before fitting. If the real blaster, servo, bearing, fire-enable board or camera differs from the reference envelopes, measure first and re-check/adjust CAD (`cad/params.py`) before printing or assembly.
 

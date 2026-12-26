@@ -403,8 +403,8 @@
         "max_overlap_mm3": 0.0
       }
     },
-    "assembly_step": "step/orcas_foam_turret_assembly.step",
-    "assembly_step_bytes": 2381310
+    "assembly_step": "step/zamasu_assembly.step",
+    "assembly_step_bytes": 2381400
   },
   "checks": {
     "hard_envelope_static_300x250x250": true,
@@ -433,5 +433,5 @@
     "trigger_servo_x_max_mm": 57.0,
     "trigger_servo_to_blaster_x_gap_mm": 8.1
   },
-  "build_seconds": 31.1
+  "build_seconds": 22.9
 }
